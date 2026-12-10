@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Dabba Daily",
+    "slug": "tiffin-delivery-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.dabbadaily.user"
+    },
+    "android": {
+      "package": "com.dabbadaily.user"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Camera is used to take your KYC selfie."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Your location is used to find the nearest mess and deliver to you."
+        }
+      ]
+    ]
+  }
+}
