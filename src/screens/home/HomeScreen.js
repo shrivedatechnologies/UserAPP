@@ -1,68 +1,374 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, FlatList, Alert } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C } from '../../theme/colors';
-import { st } from '../../theme/styles';
-import { MENU } from '../../constants/data';
-import { useApp } from '../../context/AppContext';
-import { USE_API } from '../../config/env';
-import { useNearestMess } from '../../hooks/useNearestMess';
-import { Press } from '../../components/Press';
-import { Btn } from '../../components/Btn';
-import { FadeIn } from '../../components/FadeIn';
+
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  FlatList,
+  Pressable,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { MENU } from "../../constants/data";
+import { useApp } from "../../context/AppContext";
+import { USE_API } from "../../config/env";
+import { useNearestMess } from "../../hooks/useNearestMess";
+import { homeStyles as s } from "./HomeScreen.styles";
 
 export default function HomeScreen({ navigation }) {
   const { user } = useApp();
   const nearest = useNearestMess();
-  const [q, setQ] = useState('');
-  const { top } = useSafeAreaInsets();
-  const [sel, setSel] = useState(null);
-  const list = MENU.filter((m) => (m.name + m.desc + m.tag).toLowerCase().includes(q.toLowerCase()));
-  const single = () => {
-    if (!sel) return Alert.alert('Pick a tiffin', 'Tap a menu item to choose your plate.');
-    navigation.navigate('Address', { item: sel });
+  const insets = useSafeAreaInsets();
+
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(null);
+
+  const dishes = MENU.filter((item) =>
+    `${item.name} ${item.desc} ${item.tag}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+  );
+
+  const address = user?.address?.text || "Add delivery address";
+
+  const orderSingle = () => {
+    if (!selected) return;
+
+    navigation.navigate("Address", { item: selected });
   };
+
+  const renderDish = ({ item }) => {
+    const isSelected = selected?.id === item.id;
+
+    return (
+      <Pressable
+        onPress={() => setSelected(item)}
+        accessibilityRole="button"
+        accessibilityLabel={`Select ${item.name}`}
+        style={[
+          s.dishCard,
+          isSelected && s.dishSelected,
+        ]}
+      >
+        <View style={s.dishImage}>
+          <Text style={s.dishEmoji}>{item.emoji}</Text>
+
+          {isSelected && (
+            <View style={s.selectedBadge}>
+              <Ionicons
+                name="checkmark"
+                size={13}
+                color="#FFFFFF"
+              />
+            </View>
+          )}
+        </View>
+
+        <View style={s.dishDetails}>
+          <Text style={s.dishName} numberOfLines={1}>
+            {item.name}
+          </Text>
+
+          <Text style={s.dishDescription} numberOfLines={2}>
+            {item.desc}
+          </Text>
+
+          <View style={s.dishFooter}>
+            <Text style={s.dishPrice}>₹{item.price}</Text>
+
+            <Pressable
+              onPress={() => setSelected(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${item.name}`}
+              style={s.addButton}
+            >
+              <Ionicons
+                name={isSelected ? "checkmark" : "add"}
+                size={21}
+                color="#FFFFFF"
+              />
+            </Pressable>
+          </View>
+
+          {!!item.tag && (
+            <View style={s.dishTag}>
+              <Text style={s.dishTagText}>{item.tag}</Text>
+            </View>
+          )}
+        </View>
+      </Pressable>
+    );
+  };
+
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <LinearGradient colors={[C.green, C.green2]} style={[st.homeTop, { paddingTop: top + 14 }]}>
-        <Text style={{ color: '#BFE3D3' }}>Delivering to</Text>
-        <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }} numberOfLines={1}>{user.address.text}</Text>
+    <View style={s.screen}>
+      {/* Header */}
+      <LinearGradient
+        colors={["#174A32", "#247346"]}
+        style={[
+          s.header,
+          { paddingTop: insets.top + 12 },
+        ]}
+      >
+        <View style={s.headerRow}>
+          <View style={s.brandRow}>
+            <View style={s.logo}>
+              <Text style={s.logoEmoji}>🍱</Text>
+            </View>
+
+            <View>
+              <Text style={s.brandName}>Lunch Pass</Text>
+              <Text style={s.brandTagline}>
+                GOOD FOOD, EVERY DAY
+              </Text>
+            </View>
+          </View>
+
+          <Pressable
+            style={s.headerIcon}
+            onPress={() => navigation.navigate("VIP")}
+            accessibilityLabel="Explore monthly plans"
+          >
+            <Ionicons
+              name="calendar-outline"
+              size={23}
+              color="#FFFFFF"
+            />
+          </Pressable>
+        </View>
+
+        <Pressable
+          style={s.location}
+          onPress={() => { }}
+          accessibilityRole="button"
+        >
+          <Ionicons
+            name="location"
+            size={20}
+            color="#247346"
+          />
+
+          <View style={s.locationText}>
+            <Text style={s.locationLabel}>DELIVERING TO</Text>
+            <Text style={s.locationAddress} numberOfLines={1}>
+              {address}
+            </Text>
+          </View>
+
+          <Ionicons
+            name="chevron-down"
+            size={18}
+            color="#247346"
+          />
+        </Pressable>
+
         {USE_API && (
-          <Text style={{ color: '#BFE3D3', marginTop: 6 }}>
-            {nearest.loading ? 'Finding your nearest mess…' : nearest.mess
-              ? `Cooked by ${nearest.mess.name} · ${(nearest.mess.distance_m / 1000).toFixed(1)} km away`
-              : nearest.error}
+          <Text style={s.nearestText}>
+            {nearest.loading
+              ? "Finding your nearest kitchen..."
+              : nearest.mess
+                ? `🍃 ${nearest.mess.name} · ${(
+                  nearest.mess.distance_m / 1000
+                ).toFixed(1)} km away`
+                : nearest.error || ""}
           </Text>
         )}
-        <View style={st.search}>
-          <Ionicons name="search" size={18} color={C.mute} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Search thali, paneer, today's menu" placeholderTextColor="#9AA8A1" style={{ flex: 1, marginLeft: 8, color: C.ink }} />
-        </View>
       </LinearGradient>
-      <FlatList data={list} keyExtractor={(i) => i.id} contentContainerStyle={{ padding: 16, paddingBottom: 150 }}
-        ListEmptyComponent={<Text style={{ textAlign: 'center', color: C.mute, marginTop: 40 }}>Nothing matches “{q}”. Try “thali” or “paneer”.</Text>}
-        ListHeaderComponent={<Text style={st.h2}>Today's menu</Text>}
-        renderItem={({ item, index }) => (
-          <FadeIn delay={index * 70}>
-            <Press onPress={() => setSel(item)} style={[st.menuCard, sel?.id === item.id && { borderColor: C.green2, borderWidth: 2 }]}>
-              <View style={st.emoji}><Text style={{ fontSize: 34 }}>{item.emoji}</Text></View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{item.name}</Text>
-                <Text style={{ color: C.mute, marginTop: 2 }} numberOfLines={2}>{item.desc}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '800', color: C.green }}>₹{item.price}</Text>
-                  <Text style={st.chip}>{item.tag}</Text>
+
+      {/* Scrollable content */}
+      <FlatList
+        key="two-column-menu"
+        data={dishes}
+        numColumns={2}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={renderDish}
+        columnWrapperStyle={s.dishRow}
+        contentContainerStyle={[
+          s.listContent,
+          { paddingBottom: 24 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View>
+            {/* Hero banner */}
+            <LinearGradient
+              colors={["#FFF0CF", "#FFE2B0"]}
+              style={s.hero}
+            >
+              <View style={s.heroContent}>
+                <View style={s.heroBadge}>
+                  <Text style={s.heroBadgeText}>
+                    FRESHLY COOKED
+                  </Text>
                 </View>
+
+                <Text style={s.heroTitle}>
+                  Ghar jaisa{"\n"}khana, har din!
+                </Text>
+
+                <Text style={s.heroDescription}>
+                  Fresh meals, made with love.
+                </Text>
+
+                <Pressable
+                  onPress={() =>
+                    dishes.length > 0 &&
+                    setSelected(dishes[0])
+                  }
+                  style={s.heroButton}
+                >
+                  <Text style={s.heroButtonText}>
+                    Explore menu
+                  </Text>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={16}
+                    color="#FFFFFF"
+                  />
+                </Pressable>
               </View>
-              {sel?.id === item.id && <Ionicons name="checkmark-circle" size={24} color={C.green2} />}
-            </Press>
-          </FadeIn>
-        )} />
-      <View style={st.actions}>
-        <Btn title={sel ? `Single Plate · ₹${sel.price}` : 'Single Plate'} onPress={single} style={{ flex: 1 }} />
-        <Btn title="Monthly Plan" kind="gold" onPress={() => navigation.navigate('VIP')} style={{ flex: 1 }} />
+
+              <View style={s.heroFood}>
+                <Text style={s.heroFoodEmoji}>🍛</Text>
+                <Text style={s.heroLeaf}>🌿</Text>
+              </View>
+            </LinearGradient>
+
+            {/* Search */}
+            <View style={s.searchBox}>
+              <Ionicons
+                name="search-outline"
+                size={21}
+                color="#247346"
+              />
+
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search your favourite food"
+                placeholderTextColor="#969B91"
+                style={s.searchInput}
+                autoCorrect={false}
+                returnKeyType="search"
+              />
+
+              {query.length > 0 && (
+                <Pressable onPress={() => setQuery("")}>
+                  <Ionicons
+                    name="close-circle"
+                    size={20}
+                    color="#89958B"
+                  />
+                </Pressable>
+              )}
+            </View>
+
+            {/* Section heading */}
+            <View style={s.sectionHeader}>
+              <View>
+                <Text style={s.sectionTitle}>
+                  Today's menu
+                </Text>
+                <Text style={s.sectionSubtitle}>
+                  Simple, fresh and delicious
+                </Text>
+              </View>
+
+              <View style={s.countBadge}>
+                <Text style={s.countText}>
+                  {dishes.length} dishes
+                </Text>
+              </View>
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={s.empty}>
+            <Text style={s.emptyEmoji}>🥗</Text>
+            <Text style={s.emptyTitle}>No dishes found</Text>
+            <Text style={s.emptyDescription}>
+              Try searching for thali, paneer or rice.
+            </Text>
+          </View>
+        }
+        ListFooterComponent={
+          <View style={s.freshness}>
+            <Ionicons
+              name="shield-checkmark"
+              size={22}
+              color="#247346"
+            />
+            <View style={{ flex: 1 }}>
+              <Text style={s.freshnessTitle}>
+                Freshness you can trust
+              </Text>
+              <Text style={s.freshnessSubtitle}>
+                Homestyle meals prepared daily
+              </Text>
+            </View>
+          </View>
+        }
+      />
+
+      {/* Bottom order actions */}
+      <View
+        style={[
+          s.bottomBar,
+          { paddingBottom: Math.max(insets.bottom, 12) },
+        ]}
+      >
+        <Pressable
+          onPress={orderSingle}
+          style={({ pressed }) => [
+            s.orderButton,
+            s.singleButton,
+            { opacity: pressed ? 0.85 : 1 },
+          ]}
+        >
+          <Ionicons
+            name="restaurant-outline"
+            size={21}
+            color="#FFFFFF"
+          />
+
+          <View style={{ flex: 1 }}>
+            <Text style={s.singleButtonTitle}>
+              Single plate
+            </Text>
+            <Text style={s.singleButtonSubtitle}>
+              {selected
+                ? `₹${selected.price} · ${selected.name}`
+                : "Choose your meal"}
+            </Text>
+          </View>
+        </Pressable>
+
+        <Pressable
+          onPress={() => navigation.navigate("VIP")}
+          style={({ pressed }) => [
+            s.orderButton,
+            s.monthlyButton,
+            { opacity: pressed ? 0.85 : 1 },
+          ]}
+        >
+          <Ionicons
+            name="calendar"
+            size={21}
+            color="#8D5114"
+          />
+
+          <View style={{ flex: 1 }}>
+            <Text style={s.monthlyButtonTitle}>
+              Monthly plan
+            </Text>
+            <Text style={s.monthlyButtonSubtitle}>
+              Save more daily
+            </Text>
+          </View>
+        </Pressable>
       </View>
     </View>
   );

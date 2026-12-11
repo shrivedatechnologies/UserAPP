@@ -1,24 +1,26 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import {
+  View,
   Text,
+  TextInput,
   ScrollView,
-  Animated,
-  Alert,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
+  StatusBar,
+  Alert,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { C } from "../../theme/colors";
-import { st } from "../../theme/styles";
+
 import { useApp } from "../../context/AppContext";
-import { Btn } from "../../components/Btn";
-import { Field } from "../../components/Field";
-import { FadeIn } from "../../components/FadeIn";
 import { ZonePicker } from "../../components/ZonePicker";
+import { authStyles as s } from "./AuthScreen.styles";
 
 export default function AuthScreen() {
   const { users, save } = useApp();
-  const [mode, setMode] = useState("login"); // login | signup | forgot
+
+  const [mode, setMode] = useState("login");
+  const [showPassword, setShowPassword] = useState(false);
+
   const [f, setF] = useState({
     email: "",
     phone: "",
@@ -26,157 +28,334 @@ export default function AuthScreen() {
     address: "",
     zone: "A",
   });
-  const set = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
-  const logo = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.spring(logo, {
-      toValue: 1,
-      useNativeDriver: true,
-      bounciness: 14,
-    }).start();
-  }, []);
+
+  const update = (key, value) =>
+    setF((prev) => ({ ...prev, [key]: value }));
+
+  const switchMode = (next) => {
+    setMode(next);
+    setShowPassword(false);
+  };
 
   const submit = () => {
     const email = f.email.trim().toLowerCase();
+
+    if (!email) {
+      return Alert.alert("Email required", "Enter your email address.");
+    }
+
     if (mode === "forgot") {
-      if (!users.find((u) => u.email === email))
-        return Alert.alert(
-          "Email not found",
-          "Check the email you registered with.",
-        );
+      const exists = users.some((u) => u.email === email);
+
       return Alert.alert(
-        "Reset link sent",
-        `We sent a reset link and OTP to ${email}.`,
-        [{ text: "OK", onPress: () => setMode("login") }],
+        exists ? "Reset service required" : "Email not found",
+        exists
+          ? "Connect a password-reset service to send a real reset link."
+          : "Check your registered email."
       );
     }
+
+    // if (mode === "login") {
+    //   const user = users.find(
+    //     (u) => u.email === email && u.password === f.password
+    //   );
+
+    //   return user
+    //     ? save({ user })
+    //     : Alert.alert("Login failed", "Incorrect email or password.");
+    // }
+
+    // this is demo data for login
     if (mode === "login") {
-      const u = users.find(
-        (x) => x.email === email && x.password === f.password,
-      );
-      return u
-        ? save({ user: u })
-        : Alert.alert("Login failed", "Email or password is incorrect.");
+      const demoUser = {
+        id: "demo-user-001",
+        name: "Demo User",
+        gender: "",
+        email: "user@gmail.com",
+        phone: "9876543210",
+        password: "123456",
+        address: {
+          text: "Demo Address, Main Road",
+          zone: "A",
+        },
+      };
+
+      const user =
+        email === "user@gmail.com" && f.password === "123456"
+          ? demoUser
+          : users.find(
+            (u) => u.email === email && u.password === f.password
+          );
+
+      return user
+        ? save({ user })
+        : Alert.alert(
+          "Login failed",
+          "Use user@gmail.com and password 123456 for demo login."
+        );
     }
-    if (
-      !/\S+@\S+\.\S+/.test(email) ||
-      f.phone.length < 10 ||
-      f.password.length < 6 ||
-      !f.address.trim()
-    )
-      return Alert.alert(
-        "Almost there",
-        "Enter a valid email, 10-digit phone, 6+ character password and your address.",
-      );
-    if (users.find((u) => u.email === email))
-      return Alert.alert("Already registered", "Try logging in instead.");
-    const u = {
+
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      return Alert.alert("Invalid email", "Enter a valid email address.");
+    }
+
+    if (!/^\d{10}$/.test(f.phone)) {
+      return Alert.alert("Invalid phone", "Enter a 10-digit phone number.");
+    }
+
+    if (f.password.length < 6) {
+      return Alert.alert("Password too short", "Use at least 6 characters.");
+    }
+
+    if (!f.address.trim()) {
+      return Alert.alert("Address required", "Enter your delivery address.");
+    }
+
+    if (users.some((u) => u.email === email)) {
+      return Alert.alert("User Account exists", "Please log in instead.");
+    }
+
+    const user = {
       name: "",
       gender: "",
       email,
       phone: f.phone,
       password: f.password,
-      address: { text: f.address, zone: f.zone },
+      address: {
+        text: f.address.trim(),
+        zone: f.zone,
+      },
     };
-    save({ users: [...users, u], user: u });
+
+    save({ users: [...users, user], user });
   };
 
+
   return (
-    <LinearGradient colors={[C.green, C.green2]} style={{ flex: 1 }}>
+    <View style={s.screen}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFDF8" />
+
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerStyle={{ padding: 24, paddingTop: 80 }}
+          contentContainerStyle={s.scroll}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <Animated.View
-            style={{
-              transform: [{ scale: logo }],
-              opacity: logo,
-              marginBottom: 28,
-            }}
-          >
-            <Text style={{ fontSize: 56 }}>🍱</Text>
-            <Text style={st.brand}>Dabba Daily</Text>
-            <Text style={{ color: "#BFE3D3", fontSize: 15, marginTop: 4 }}>
-              Ghar ka khana, at your door.
+          {/* Brand header */}
+          <View style={s.topBar}>
+            <View style={s.brandRow}>
+              <View style={s.logo}>
+                <Text style={s.logoText}>🍱</Text>
+              </View>
+
+              <View>
+                <Text style={s.brand}>Lunch Pass</Text>
+                <Text style={s.brandSub}>GOOD FOOD, EVERY DAY</Text>
+              </View>
+            </View>
+
+            <View style={s.deliveryBadge}>
+              <Text style={s.deliveryBadgeText}>FRESH DAILY</Text>
+            </View>
+          </View>
+
+          {/* Compact headline */}
+          <View style={s.hero}>
+            <Text style={s.eyebrow}>YOUR DAILY FOOD FIX</Text>
+            <Text style={s.heading}>
+              Hungry?{"\n"}
+              <Text style={s.headingAccent}>We've got you.</Text>
             </Text>
-          </Animated.View>
-          <FadeIn delay={150} style={[st.sheet]}>
-            <Text style={st.h1}>
+            <Text style={s.description}>
+              Homestyle meals delivered fresh{"\n"}
+              to your doorstep.
+            </Text>
+          </View>
+
+          {/* Authentication */}
+          <View style={s.card}>
+            {mode !== "forgot" && (
+              <View style={s.tabs}>
+                {["login", "signup"].map((item) => (
+                  <Pressable
+                    key={item}
+                    onPress={() => switchMode(item)}
+                    style={[
+                      s.tab,
+                      mode === item && s.activeTab,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        s.tabText,
+                        mode === item && s.activeTabText,
+                      ]}
+                    >
+                      {item === "login" ? "Log In" : "Sign Up"}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+
+            <Text style={s.formTitle}>
               {mode === "login"
-                ? "Welcome back"
+                ? "Welcome back!"
                 : mode === "signup"
-                  ? "Create your account"
+                  ? "Join the family"
                   : "Reset password"}
             </Text>
-            <Field
-              icon="mail-outline"
-              placeholder="Email"
-              autoCapitalize="none"
-              keyboardType="email-address"
+
+            <Text style={s.formSubtitle}>
+              {mode === "login"
+                ? "Enter your details to continue."
+                : mode === "signup"
+                  ? "Create an account to get started."
+                  : "Enter your registered email address."}
+            </Text>
+
+            <Input
+              label="EMAIL ADDRESS"
               value={f.email}
-              onChangeText={set("email")}
+              onChangeText={(v) => update("email", v)}
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
             />
+
             {mode === "signup" && (
-              <Field
-                icon="call-outline"
-                placeholder="Phone number"
-                keyboardType="number-pad"
-                maxLength={10}
+              <Input
+                label="PHONE NUMBER"
                 value={f.phone}
-                onChangeText={set("phone")}
+                onChangeText={(v) =>
+                  update("phone", v.replace(/\D/g, ""))
+                }
+                placeholder="10-digit mobile number"
+                keyboardType="phone-pad"
               />
             )}
+
             {mode !== "forgot" && (
-              <Field
-                icon="lock-closed-outline"
-                placeholder={mode === "signup" ? "Create password" : "Password"}
-                secureTextEntry
-                value={f.password}
-                onChangeText={set("password")}
-              />
+              <View>
+                <Text style={s.label}>PASSWORD</Text>
+                <View style={s.passwordRow}>
+                  <TextInput
+                    style={s.passwordInput}
+                    value={f.password}
+                    onChangeText={(v) => update("password", v)}
+                    placeholder={
+                      mode === "signup"
+                        ? "At least 6 characters"
+                        : "Enter your password"
+                    }
+                    placeholderTextColor="#A1A397"
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                  />
+
+                  <Pressable
+                    onPress={() => setShowPassword((v) => !v)}
+                    hitSlop={10}
+                  >
+                    <Text style={s.showPassword}>
+                      {showPassword ? "HIDE" : "SHOW"}
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
             )}
+
             {mode === "signup" && (
               <>
-                <Field
-                  icon="location-outline"
-                  placeholder="Delivery address"
-                  multiline
+                <Input
+                  label="DELIVERY ADDRESS"
                   value={f.address}
-                  onChangeText={set("address")}
+                  onChangeText={(v) => update("address", v)}
+                  placeholder="House, street, area"
                 />
-                <Text style={st.label}>Your delivery zone</Text>
-                <ZonePicker value={f.zone} onChange={set("zone")} />
+
+                <Text style={s.label}>DELIVERY ZONE</Text>
+                <View style={{ marginBottom: 12 }}>
+                  <ZonePicker
+                    value={f.zone}
+                    onChange={(v) => update("zone", v)}
+                  />
+                </View>
               </>
             )}
-            <Btn
-              title={
-                mode === "login"
-                  ? "Log in"
-                  : mode === "signup"
-                    ? "Create account"
-                    : "Send reset link"
-              }
-              onPress={submit}
-              style={{ marginTop: 8 }}
-            />
+
             {mode === "login" && (
-              <Text style={st.link} onPress={() => setMode("forgot")}>
-                Forgot password?
-              </Text>
+              <Pressable onPress={() => switchMode("forgot")}>
+                <Text style={s.forgot}>Forgot password?</Text>
+              </Pressable>
             )}
-            <Text
-              style={st.link}
-              onPress={() => setMode(mode === "login" ? "signup" : "login")}
+
+            <Pressable
+              onPress={submit}
+              style={({ pressed }) => [
+                s.button,
+                { opacity: pressed ? 0.82 : 1 },
+              ]}
             >
-              {mode === "login" ? "New here? Sign up" : "Back to log in"}
-            </Text>
-          </FadeIn>
+              <Text style={s.buttonText}>
+                {mode === "login"
+                  ? "Log In"
+                  : mode === "signup"
+                    ? "Create Account"
+                    : "Continue"}
+              </Text>
+              <Text style={s.buttonArrow}>→</Text>
+            </Pressable>
+
+            <View style={s.footer}>
+              <Text style={s.footerText}>
+                {mode === "login"
+                  ? "New to Dabba Daily? "
+                  : mode === "signup"
+                    ? "Already have an account? "
+                    : "Remember your password? "}
+
+                <Text
+                  style={s.footerLink}
+                  onPress={() =>
+                    switchMode(mode === "login" ? "signup" : "login")
+                  }
+                >
+                  {mode === "login" ? "Sign up" : "Log in"}
+                </Text>
+              </Text>
+            </View>
+          </View>
+
+          <Text style={s.bottomNote}>
+            MADE WITH ❤️ FOR FOOD LOVERS
+          </Text>
         </ScrollView>
       </KeyboardAvoidingView>
-    </LinearGradient>
+    </View>
   );
 }
+
+const Input = ({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType = "default",
+  autoCapitalize = "sentences",
+}) => (
+  <View>
+    <Text style={s.label}>{label}</Text>
+    <TextInput
+      style={s.input}
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={placeholder}
+      placeholderTextColor="#A1A397"
+      autoCapitalize={autoCapitalize}
+    />
+  </View>
+);
