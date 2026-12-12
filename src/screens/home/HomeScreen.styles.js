@@ -398,12 +398,12 @@ export const homeStyles = StyleSheet.create({
     orderButton: {
         flex: 1,
         minWidth: 0,
-        minHeight: 57,
+        minHeight: 47,
         borderRadius: 15,
         flexDirection: "row",
         alignItems: "center",
         gap: 9,
-        paddingHorizontal: 11,
+        paddingHorizontal: 12,
     },
 
     singleButton: {

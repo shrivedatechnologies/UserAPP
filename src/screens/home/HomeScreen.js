@@ -23,7 +23,7 @@ export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(null);
+  const [selectedItems, setSelectedItems] = useState([]);
 
   const dishes = MENU.filter((item) =>
     `${item.name} ${item.desc} ${item.tag}`
@@ -31,20 +31,40 @@ export default function HomeScreen({ navigation }) {
       .includes(query.trim().toLowerCase())
   );
 
+  const toggleItem = (item) => {
+    setSelectedItems((prev) => {
+      const exists = prev.some(
+        (selected) => selected.id === item.id
+      );
+
+      if (exists) {
+        return prev.filter(
+          (selected) => selected.id !== item.id
+        );
+      }
+
+      return [...prev, item];
+    });
+  };
+
   const address = user?.address?.text || "Add delivery address";
 
   const orderSingle = () => {
-    if (!selected) return;
+    if (selectedItems.length === 0) {
+      return;
+    }
 
-    navigation.navigate("Address", { item: selected });
+    navigation.navigate("Address", {
+      items: selectedItems,
+    });
   };
 
   const renderDish = ({ item }) => {
-    const isSelected = selected?.id === item.id;
+    const isSelected = selectedItems.some((selected) => selected.id === item.id);
 
     return (
       <Pressable
-        onPress={() => setSelected(item)}
+        onPress={() => toggleItem(item)}
         accessibilityRole="button"
         accessibilityLabel={`Select ${item.name}`}
         style={[
@@ -78,18 +98,26 @@ export default function HomeScreen({ navigation }) {
           <View style={s.dishFooter}>
             <Text style={s.dishPrice}>₹{item.price}</Text>
 
+
             <Pressable
-              onPress={() => setSelected(item)}
+              onPress={() => toggleItem(item)}
               accessibilityRole="button"
               accessibilityLabel={`Add ${item.name}`}
               style={s.addButton}
             >
               <Ionicons
-                name={isSelected ? "checkmark" : "add"}
+                name={
+                  selectedItems.some(
+                    (selected) => selected.id === item.id
+                  )
+                    ? "checkmark"
+                    : "add"
+                }
                 size={21}
                 color="#FFFFFF"
               />
             </Pressable>
+
           </View>
 
           {!!item.tag && (
@@ -214,10 +242,11 @@ export default function HomeScreen({ navigation }) {
                 </Text>
 
                 <Pressable
-                  onPress={() =>
-                    dishes.length > 0 &&
-                    setSelected(dishes[0])
-                  }
+                  onPress={() => {
+                    if (dishes.length > 0) {
+                      toggleItem(dishes[0]);
+                    }
+                  }}
                   style={s.heroButton}
                 >
                   <Text style={s.heroButtonText}>
@@ -314,62 +343,63 @@ export default function HomeScreen({ navigation }) {
       />
 
       {/* Bottom order actions */}
-      <View
-        style={[
-          s.bottomBar,
-          { paddingBottom: Math.max(insets.bottom, 12) },
-        ]}
-      >
-        <Pressable
-          onPress={orderSingle}
-          style={({ pressed }) => [
-            s.orderButton,
-            s.singleButton,
-            { opacity: pressed ? 0.85 : 1 },
+      {selectedItems.length > 0 && (
+        <View
+          style={[
+            s.bottomBar,
+            { paddingBottom: Math.max(insets.bottom, 12) },
           ]}
         >
-          <Ionicons
-            name="restaurant-outline"
-            size={21}
-            color="#FFFFFF"
-          />
+          <Pressable
+            onPress={orderSingle}
+            style={({ pressed }) => [
+              s.orderButton,
+              s.singleButton,
+              { opacity: pressed ? 0.85 : 1 },
+            ]}
+          >
+            <Ionicons
+              name="restaurant-outline"
+              size={21}
+              color="#FFFFFF"
+            />
 
-          <View style={{ flex: 1 }}>
-            <Text style={s.singleButtonTitle}>
-              Single plate
-            </Text>
-            <Text style={s.singleButtonSubtitle}>
-              {selected
-                ? `₹${selected.price} · ${selected.name}`
-                : "Choose your meal"}
-            </Text>
-          </View>
-        </Pressable>
+            <View style={{ flex: 1 }}>
+              <Text style={s.singleButtonTitle}>
+                Single plate
+              </Text>
+              <Text style={s.singleButtonSubtitle}>
+                {selectedItems.length > 0
+                  ? `₹${selectedItems.reduce((sum, item) => sum + item.price, 0)} · ${selectedItems.length} items`
+                  : "Choose your meal"}
+              </Text>
+            </View>
+          </Pressable>
 
-        <Pressable
-          onPress={() => navigation.navigate("VIP")}
-          style={({ pressed }) => [
-            s.orderButton,
-            s.monthlyButton,
-            { opacity: pressed ? 0.85 : 1 },
-          ]}
-        >
-          <Ionicons
-            name="calendar"
-            size={21}
-            color="#8D5114"
-          />
+          <Pressable
+            onPress={() => navigation.navigate("VIP")}
+            style={({ pressed }) => [
+              s.orderButton,
+              s.monthlyButton,
+              { opacity: pressed ? 0.85 : 1 },
+            ]}
+          >
+            <Ionicons
+              name="calendar"
+              size={21}
+              color="#8D5114"
+            />
 
-          <View style={{ flex: 1 }}>
-            <Text style={s.monthlyButtonTitle}>
-              Monthly plan
-            </Text>
-            <Text style={s.monthlyButtonSubtitle}>
-              Save more daily
-            </Text>
-          </View>
-        </Pressable>
-      </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.monthlyButtonTitle}>
+                Monthly plan
+              </Text>
+              <Text style={s.monthlyButtonSubtitle}>
+                Save more daily
+              </Text>
+            </View>
+          </Pressable>
+        </View>)}
     </View>
   );
 }

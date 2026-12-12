@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { C } from "../../theme/colors";
 import { zoneOf } from "../../utils/helpers";
 import { useApp } from "../../context/AppContext";
 
@@ -26,7 +25,9 @@ export default function AddressScreen({ navigation, route }) {
   const { user, save, setPending } = useApp();
   const { top } = useSafeAreaInsets();
 
-  const item = route?.params?.item;
+  // Support both the old single-item route and the new multi-item route.
+  const items = route?.params?.items ??
+    (route?.params?.item ? [route.params.item] : []);
 
   const [edit, setEdit] = useState(false);
   const [addr, setAddr] = useState(
@@ -39,7 +40,12 @@ export default function AddressScreen({ navigation, route }) {
 
   const zone = zoneOf(addr);
   const deliveryFee = Number(zone?.fee || 0);
-  const itemPrice = Number(item?.price || 0);
+
+  const itemPrice = items.reduce(
+    (sum, item) => sum + Number(item?.price || 0),
+    0
+  );
+
   const total = itemPrice + deliveryFee;
 
   const updateAddress = (changes) => {
@@ -82,10 +88,10 @@ export default function AddressScreen({ navigation, route }) {
   };
 
   const proceedToPay = () => {
-    if (!item) {
+    if (items.length === 0) {
       Alert.alert(
-        "Item unavailable",
-        "Please go back and select a menu item again."
+        "Items unavailable",
+        "Please go back and select your dishes again."
       );
       return;
     }
@@ -108,10 +114,14 @@ export default function AddressScreen({ navigation, route }) {
       return;
     }
 
+    // Save every selected dish for the payment screen.
     setPending({
       type: "single",
-      item,
-      address: addr,
+      items,
+      address: {
+        ...addr,
+        text: addr.text.trim(),
+      },
       amount: total,
     });
 
@@ -120,7 +130,10 @@ export default function AddressScreen({ navigation, route }) {
 
   return (
     <View style={[s.screen, { paddingTop: top > 0 ? 0 : 0 }]}>
-      <Header title="Delivery address" onBack={navigation.goBack} />
+      <Header
+        title="Delivery address"
+        onBack={navigation.goBack}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -130,7 +143,9 @@ export default function AddressScreen({ navigation, route }) {
         {/* Checkout progress */}
         <FadeIn style={s.intro}>
           <Text style={s.eyebrow}>ALMOST THERE</Text>
-          <Text style={s.heading}>Where should we deliver?</Text>
+          <Text style={s.heading}>
+            Where should we deliver?
+          </Text>
           <Text style={s.subtitle}>
             Confirm your address so your fresh tiffin reaches the right place.
           </Text>
@@ -152,7 +167,9 @@ export default function AddressScreen({ navigation, route }) {
             </View>
 
             <View style={s.cardHeaderText}>
-              <Text style={s.cardTitle}>Delivery location</Text>
+              <Text style={s.cardTitle}>
+                Delivery location
+              </Text>
               <Text style={s.cardSubtitle}>
                 Your tiffin will be delivered here
               </Text>
@@ -171,16 +188,24 @@ export default function AddressScreen({ navigation, route }) {
 
           {edit ? (
             <>
-              <Text style={s.inputLabel}>Complete address</Text>
+              <Text style={s.inputLabel}>
+                Complete address
+              </Text>
+
               <Field
                 icon="location-outline"
                 multiline
                 placeholder="House no., street, landmark..."
                 value={addr?.text || ""}
-                onChangeText={(text) => updateAddress({ text })}
+                onChangeText={(text) =>
+                  updateAddress({ text })
+                }
               />
 
-              <Text style={s.inputLabel}>Delivery zone</Text>
+              <Text style={s.inputLabel}>
+                Delivery zone
+              </Text>
+
               <ZonePicker
                 value={addr?.zone || ""}
                 onChange={(selectedZone) =>
@@ -195,7 +220,10 @@ export default function AddressScreen({ navigation, route }) {
                     title="Cancel"
                     onPress={() => {
                       setAddr(
-                        user?.address || { text: "", zone: "" }
+                        user?.address || {
+                          text: "",
+                          zone: "",
+                        }
                       );
                       setEdit(false);
                     }}
@@ -203,14 +231,18 @@ export default function AddressScreen({ navigation, route }) {
                 </View>
 
                 <View style={s.actionButton}>
-                  <Btn title="Save address" onPress={persist} />
+                  <Btn
+                    title="Save address"
+                    onPress={persist}
+                  />
                 </View>
               </View>
             </>
           ) : (
             <>
               <Text style={s.addressText}>
-                {addr?.text?.trim() || "No delivery address added yet"}
+                {addr?.text?.trim() ||
+                  "No delivery address added yet"}
               </Text>
 
               <View style={s.zoneBadge}>
@@ -228,32 +260,50 @@ export default function AddressScreen({ navigation, route }) {
           )}
         </FadeIn>
 
-        {/* Order summary */}
+        {/* Multiple-item order summary */}
         <FadeIn delay={100} style={s.card}>
           <Text style={s.cardTitle}>Order summary</Text>
           <Text style={s.cardSubtitle}>
-            Review your order before payment
+            {items.length} selected{" "}
+            {items.length === 1 ? "dish" : "dishes"}
           </Text>
 
-          <View style={s.itemRow}>
-            <View style={s.foodIcon}>
-              <Text style={s.foodEmoji}>🍱</Text>
-            </View>
+          {items.map((item, index) => (
+            <View
+              key={String(item.id ?? `${item.name}-${index}`)}
+              style={s.itemRow}
+            >
+              <View style={s.foodIcon}>
+                <Text style={s.foodEmoji}>
+                  {item.emoji || "🍱"}
+                </Text>
+              </View>
 
-            <View style={s.itemInfo}>
-              <Text style={s.itemName}>
-                {item?.name || "No item selected"}
+              <View style={s.itemInfo}>
+                <Text style={s.itemName}>
+                  {item.name}
+                </Text>
+                <Text style={s.itemCaption}>
+                  Freshly prepared meal
+                </Text>
+              </View>
+
+              <Text style={s.itemPrice}>
+                ₹{Number(item.price || 0)}
               </Text>
-              <Text style={s.itemCaption}>Freshly prepared meal</Text>
             </View>
-
-            <Text style={s.itemPrice}>₹{itemPrice}</Text>
-          </View>
+          ))}
 
           <View style={s.divider} />
 
-          <Row k="Item total" v={`₹${itemPrice}`} />
-          <Row k="Delivery charge" v={`₹${deliveryFee}`} />
+          <Row
+            k="Item total"
+            v={`₹${itemPrice}`}
+          />
+          <Row
+            k="Delivery charge"
+            v={`₹${deliveryFee}`}
+          />
 
           <View style={s.deliveryNote}>
             <Text style={s.deliveryNoteIcon}>✓</Text>
@@ -266,11 +316,17 @@ export default function AddressScreen({ navigation, route }) {
 
           <View style={s.totalRow}>
             <View>
-              <Text style={s.totalLabel}>Total payable</Text>
-              <Text style={s.totalCaption}>Including delivery charge</Text>
+              <Text style={s.totalLabel}>
+                Total payable
+              </Text>
+              <Text style={s.totalCaption}>
+                Including delivery charge
+              </Text>
             </View>
 
-            <Text style={s.totalPrice}>₹{total}</Text>
+            <Text style={s.totalPrice}>
+              ₹{total}
+            </Text>
           </View>
         </FadeIn>
 
@@ -293,7 +349,9 @@ export default function AddressScreen({ navigation, route }) {
             onPress={navigation.goBack}
             style={s.backButton}
           >
-            <Text style={s.backText}>Go back to menu</Text>
+            <Text style={s.backText}>
+              Go back to menu
+            </Text>
           </Pressable>
         </FadeIn>
       </ScrollView>
@@ -304,14 +362,28 @@ export default function AddressScreen({ navigation, route }) {
 function Step({ number, label, active }) {
   return (
     <View style={s.step}>
-      <View style={[s.stepCircle, active && s.stepCircleActive]}>
+      <View
+        style={[
+          s.stepCircle,
+          active && s.stepCircleActive,
+        ]}
+      >
         <Text
-          style={[s.stepNumber, active && s.stepNumberActive]}
+          style={[
+            s.stepNumber,
+            active && s.stepNumberActive,
+          ]}
         >
           {number}
         </Text>
       </View>
-      <Text style={[s.stepLabel, active && s.stepLabelActive]}>
+
+      <Text
+        style={[
+          s.stepLabel,
+          active && s.stepLabelActive,
+        ]}
+      >
         {label}
       </Text>
     </View>
