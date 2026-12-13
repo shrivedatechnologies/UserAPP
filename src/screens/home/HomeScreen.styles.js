@@ -166,8 +166,8 @@ export const homeStyles = StyleSheet.create({
     },
 
     heroFood: {
-        width: 100,
-        height: 100,
+        width: 130,
+        height: 130,
         borderRadius: 35,
         backgroundColor: "#FFE0A7",
         alignItems: "center",
@@ -263,7 +263,7 @@ export const homeStyles = StyleSheet.create({
 
     dishImage: {
         width: "100%",
-        height: 125,
+        height: 165,
         overflow: "hidden",
         borderTopLeftRadius: 16,
         borderTopRightRadius: 16,

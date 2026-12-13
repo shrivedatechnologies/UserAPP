@@ -60,6 +60,11 @@ export default function HomeScreen({ navigation }) {
     });
   };
 
+  const exporeMenu = () => {
+    navigation.navigate("Menu")
+  }
+
+
   const renderDish = ({ item }) => {
     const isSelected = selectedItems.some((selected) => selected.id === item.id);
 
@@ -248,9 +253,7 @@ export default function HomeScreen({ navigation }) {
 
                 <Pressable
                   onPress={() => {
-                    if (dishes.length > 0) {
-                      toggleItem(dishes[0]);
-                    }
+                    navigation.navigate("Menu");
                   }}
                   style={s.heroButton}
                 >
@@ -275,7 +278,7 @@ export default function HomeScreen({ navigation }) {
             </LinearGradient>
 
             {/* Search */}
-            <View style={s.searchBox}>
+            {/* <View style={s.searchBox}>
               <Ionicons
                 name="search-outline"
                 size={21}
@@ -301,7 +304,7 @@ export default function HomeScreen({ navigation }) {
                   />
                 </Pressable>
               )}
-            </View>
+            </View> */}
 
             {/* Section heading */}
             <View style={s.sectionHeader}>

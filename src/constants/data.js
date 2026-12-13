@@ -13,7 +13,7 @@ export const MENU = [
     desc: "3 roti, dal, sabzi, rice, salad",
     price: 90,
     tag: "Veg",
-    image: image1,
+    image: image3,
   },
   {
     id: "2",
@@ -29,7 +29,7 @@ export const MENU = [
     desc: "Bhakri, pithla, thecha, rice, koshimbir",
     price: 100,
     tag: "Veg",
-    image: image3,
+    image: image1,
   },
   {
     id: "4",
