@@ -7,6 +7,7 @@ import {
   Pressable,
   Alert,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { zoneOf } from "../../utils/helpers";
@@ -17,7 +18,6 @@ import { Field } from "../../components/Field";
 import { Header } from "../../components/Header";
 import { FadeIn } from "../../components/FadeIn";
 import { ZonePicker } from "../../components/ZonePicker";
-import { Row } from "../../components/Row";
 
 import { s } from "./AddressScreen.styles";
 
@@ -25,8 +25,8 @@ export default function AddressScreen({ navigation, route }) {
   const { user, save, setPending } = useApp();
   const { top } = useSafeAreaInsets();
 
-  // Support both the old single-item route and the new multi-item route.
-  const items = route?.params?.items ??
+  const items =
+    route?.params?.items ??
     (route?.params?.item ? [route.params.item] : []);
 
   const [edit, setEdit] = useState(false);
@@ -49,37 +49,25 @@ export default function AddressScreen({ navigation, route }) {
   const total = itemPrice + deliveryFee;
 
   const updateAddress = (changes) => {
-    setAddr((previous) => ({
-      ...previous,
-      ...changes,
-    }));
+    setAddr((previous) => ({ ...previous, ...changes }));
   };
 
   const persist = () => {
     const text = addr?.text?.trim();
 
     if (!text) {
-      Alert.alert(
-        "Address required",
-        "Enter your complete delivery address before saving."
-      );
+      Alert.alert("Address required", "Enter your complete delivery address.");
       return;
     }
 
     if (!addr?.zone) {
-      Alert.alert(
-        "Select your zone",
-        "Please select a delivery zone to calculate the delivery charge."
-      );
+      Alert.alert("Select your zone", "Choose a delivery zone to calculate the fee.");
       return;
     }
 
     const updatedUser = {
       ...user,
-      address: {
-        ...addr,
-        text,
-      },
+      address: { ...addr, text },
     };
 
     save({ user: updatedUser });
@@ -88,40 +76,30 @@ export default function AddressScreen({ navigation, route }) {
   };
 
   const proceedToPay = () => {
-    if (items.length === 0) {
+    if (!items.length) {
       Alert.alert(
         "Items unavailable",
-        "Please go back and select your dishes again."
+        "Go back and select your dishes again."
       );
       return;
     }
 
     if (!addr?.text?.trim()) {
-      Alert.alert(
-        "Delivery address required",
-        "Please add your delivery address first."
-      );
+      Alert.alert("Address required", "Add your delivery address first.");
       setEdit(true);
       return;
     }
 
     if (!addr?.zone) {
-      Alert.alert(
-        "Delivery zone required",
-        "Please choose your delivery zone first."
-      );
+      Alert.alert("Zone required", "Choose your delivery zone first.");
       setEdit(true);
       return;
     }
 
-    // Save every selected dish for the payment screen.
     setPending({
       type: "single",
       items,
-      address: {
-        ...addr,
-        text: addr.text.trim(),
-      },
+      address: { ...addr, text: addr.text.trim() },
       amount: total,
     });
 
@@ -129,82 +107,84 @@ export default function AddressScreen({ navigation, route }) {
   };
 
   return (
-    <View style={[s.screen, { paddingTop: top > 0 ? 0 : 0 }]}>
-      <Header
-        title="Delivery address"
-        onBack={navigation.goBack}
-      />
+    <View style={[s.screen, { paddingTop: top }]}>
+      <Header title="Checkout" onBack={navigation.goBack} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.content}
       >
-        {/* Checkout progress */}
+        {/* Intro */}
         <FadeIn style={s.intro}>
-          <Text style={s.eyebrow}>ALMOST THERE</Text>
-          <Text style={s.heading}>
-            Where should we deliver?
-          </Text>
-          <Text style={s.subtitle}>
-            Confirm your address so your fresh tiffin reaches the right place.
-          </Text>
+          <View style={s.introTop}>
+            <View style={s.introText}>
+              <Text style={s.eyebrow}>ONE LAST STEP</Text>
+              <Text style={s.heading}>Your dabba is almost there.</Text>
+              <Text style={s.subtitle}>
+                Confirm where and what you want delivered.
+              </Text>
+            </View>
 
-          <View style={s.steps}>
-            <Step number="1" label="Address" active />
-            <View style={s.stepLine} />
-            <Step number="2" label="Payment" />
-            <View style={s.stepLine} />
-            <Step number="3" label="Done" />
+            <View style={s.introIcon}>
+              <Ionicons name="bicycle-outline" size={29} color="#E9C875" />
+            </View>
+          </View>
+
+          <View style={s.progressTrack}>
+            <View style={s.progressComplete} />
+            <View style={s.progressCurrent} />
+            <View style={s.progressRemaining} />
+          </View>
+
+          <View style={s.progressLabels}>
+            <Text style={s.progressActiveText}>Address</Text>
+            <Text style={s.progressLabel}>Payment</Text>
+            <Text style={s.progressLabel}>Complete</Text>
           </View>
         </FadeIn>
 
-        {/* Address card */}
-        <FadeIn style={s.card}>
-          <View style={s.cardHeader}>
-            <View style={s.addressIcon}>
-              <Text style={s.addressEmoji}>⌖</Text>
+        {/* Delivery address */}
+        <FadeIn delay={60} style={s.card}>
+          <View style={s.sectionHeader}>
+            <View style={s.sectionIcon}>
+              <Ionicons name="location" size={20} color="#1E6740" />
             </View>
 
-            <View style={s.cardHeaderText}>
-              <Text style={s.cardTitle}>
-                Delivery location
-              </Text>
-              <Text style={s.cardSubtitle}>
-                Your tiffin will be delivered here
+            <View style={s.sectionHeading}>
+              <Text style={s.sectionTitle}>Delivery address</Text>
+              <Text style={s.sectionSubtitle}>
+                Where should we bring your meal?
               </Text>
             </View>
 
             {!edit && (
               <Pressable
-                accessibilityRole="button"
                 onPress={() => setEdit(true)}
+                accessibilityRole="button"
                 style={s.editButton}
               >
-                <Text style={s.editText}>Edit</Text>
+                <Ionicons name="create-outline" size={15} color="#1E6740" />
+                <Text style={s.editText}>
+                  {addr?.text?.trim() ? "Edit" : "Add"}
+                </Text>
               </Pressable>
             )}
           </View>
 
           {edit ? (
-            <>
-              <Text style={s.inputLabel}>
-                Complete address
-              </Text>
+            <View style={s.editForm}>
+              <Text style={s.inputLabel}>Complete address</Text>
 
               <Field
                 icon="location-outline"
                 multiline
-                placeholder="House no., street, landmark..."
+                placeholder="House no., street, area, landmark..."
                 value={addr?.text || ""}
-                onChangeText={(text) =>
-                  updateAddress({ text })
-                }
+                onChangeText={(text) => updateAddress({ text })}
               />
 
-              <Text style={s.inputLabel}>
-                Delivery zone
-              </Text>
+              <Text style={s.inputLabel}>Delivery zone</Text>
 
               <ZonePicker
                 value={addr?.zone || ""}
@@ -220,10 +200,7 @@ export default function AddressScreen({ navigation, route }) {
                     title="Cancel"
                     onPress={() => {
                       setAddr(
-                        user?.address || {
-                          text: "",
-                          zone: "",
-                        }
+                        user?.address || { text: "", zone: "" }
                       );
                       setEdit(false);
                     }}
@@ -231,161 +208,178 @@ export default function AddressScreen({ navigation, route }) {
                 </View>
 
                 <View style={s.actionButton}>
-                  <Btn
-                    title="Save address"
-                    onPress={persist}
-                  />
+                  <Btn title="Save address" onPress={persist} />
                 </View>
               </View>
-            </>
+            </View>
           ) : (
-            <>
-              <Text style={s.addressText}>
-                {addr?.text?.trim() ||
-                  "No delivery address added yet"}
-              </Text>
-
-              <View style={s.zoneBadge}>
-                <Text style={s.zoneBadgeText}>
-                  {zone?.name || "Select delivery zone"}
-                </Text>
+            <Pressable
+              onPress={() => setEdit(true)}
+              style={s.savedAddress}
+              accessibilityRole="button"
+              accessibilityLabel="Edit delivery address"
+            >
+              <View style={s.homeIcon}>
+                <Ionicons name="home-outline" size={21} color="#1E6740" />
               </View>
 
-              <Text style={s.addressHint}>
-                {addr?.text?.trim()
-                  ? "Please make sure your address is correct."
-                  : "Tap Edit to add your delivery address."}
+              <View style={s.savedAddressInfo}>
+                <Text style={s.addressType}>HOME / DELIVERY</Text>
+                <Text style={s.addressText}>
+                  {addr?.text?.trim() || "Add your delivery address"}
+                </Text>
+
+                <View style={s.zoneLine}>
+                  <Ionicons
+                    name="navigate-outline"
+                    size={13}
+                    color="#6D796A"
+                  />
+                  <Text style={s.zoneText}>
+                    {zone?.name || "Delivery zone not selected"}
+                  </Text>
+                </View>
+              </View>
+
+              <Ionicons name="chevron-forward" size={18} color="#8A9686" />
+            </Pressable>
+          )}
+
+          {!edit && (
+            <View style={s.addressNotice}>
+              <Ionicons
+                name="information-circle-outline"
+                size={15}
+                color="#8D6B2A"
+              />
+              <Text style={s.noticeText}>
+                Check your address before continuing to payment.
               </Text>
-            </>
+            </View>
           )}
         </FadeIn>
 
-        {/* Multiple-item order summary */}
+        {/* Order items */}
         <FadeIn delay={100} style={s.card}>
-          <Text style={s.cardTitle}>Order summary</Text>
-          <Text style={s.cardSubtitle}>
-            {items.length} selected{" "}
-            {items.length === 1 ? "dish" : "dishes"}
-          </Text>
+          <View style={s.sectionHeader}>
+            <View style={s.sectionIcon}>
+              <Ionicons name="restaurant-outline" size={20} color="#1E6740" />
+            </View>
 
-          {items.map((item, index) => (
-            <View
-              key={String(item.id ?? `${item.name}-${index}`)}
-              style={s.itemRow}
-            >
-              <View style={s.foodIcon}>
-                <Text style={s.foodEmoji}>
-                  {item.emoji || "🍱"}
-                </Text>
-              </View>
-
-              <View style={s.itemInfo}>
-                <Text style={s.itemName}>
-                  {item.name}
-                </Text>
-                <Text style={s.itemCaption}>
-                  Freshly prepared meal
-                </Text>
-              </View>
-
-              <Text style={s.itemPrice}>
-                ₹{Number(item.price || 0)}
+            <View style={s.sectionHeading}>
+              <Text style={s.sectionTitle}>Your order</Text>
+              <Text style={s.sectionSubtitle}>
+                {items.length} {items.length === 1 ? "dish" : "dishes"} selected
               </Text>
             </View>
-          ))}
 
-          <View style={s.divider} />
+            <View style={s.itemCountBadge}>
+              <Text style={s.itemCountText}>{items.length}</Text>
+            </View>
+          </View>
 
-          <Row
-            k="Item total"
-            v={`₹${itemPrice}`}
-          />
-          <Row
-            k="Delivery charge"
-            v={`₹${deliveryFee}`}
-          />
+          {items.length === 0 ? (
+            <View style={s.emptyOrder}>
+              <Ionicons
+                name="basket-outline"
+                size={27}
+                color="#8A9686"
+              />
+              <Text style={s.emptyOrderText}>
+                No dishes selected. Go back to the menu to add meals.
+              </Text>
+            </View>
+          ) : (
+            items.map((item, index) => (
+              <View
+                key={String(item.id ?? `${item.name}-${index}`)}
+                style={[
+                  s.itemRow,
+                  index === items.length - 1 && s.lastItemRow,
+                ]}
+              >
+                <View style={s.foodIcon}>
+                  <Text style={s.foodEmoji}>{item.emoji || "🍱"}</Text>
+                </View>
 
-          <View style={s.deliveryNote}>
-            <Text style={s.deliveryNoteIcon}>✓</Text>
-            <Text style={s.deliveryNoteText}>
-              Delivery fee is calculated from your selected zone.
+                <View style={s.itemInfo}>
+                  <Text style={s.itemName}>{item.name}</Text>
+                  <Text style={s.itemCaption}>Freshly prepared</Text>
+                </View>
+
+                <Text style={s.itemPrice}>
+                  ₹{Number(item.price || 0)}
+                </Text>
+              </View>
+            ))
+          )}
+
+          <View style={s.billDivider} />
+
+          <View style={s.billRow}>
+            <Text style={s.billLabel}>Item subtotal</Text>
+            <Text style={s.billValue}>₹{itemPrice}</Text>
+          </View>
+
+          <View style={s.billRow}>
+            <View style={s.deliveryLabel}>
+              <Ionicons name="bicycle-outline" size={16} color="#687866" />
+              <Text style={s.billLabel}>Delivery fee</Text>
+            </View>
+            <Text style={s.billValue}>₹{deliveryFee}</Text>
+          </View>
+
+          <View style={s.feeNote}>
+            <Ionicons
+              name="checkmark-circle"
+              size={14}
+              color="#39794C"
+            />
+            <Text style={s.feeNoteText}>
+              Calculated using your selected delivery zone.
             </Text>
           </View>
 
-          <View style={s.divider} />
-
-          <View style={s.totalRow}>
+          <View style={s.totalBox}>
             <View>
-              <Text style={s.totalLabel}>
-                Total payable
-              </Text>
-              <Text style={s.totalCaption}>
-                Including delivery charge
-              </Text>
+              <Text style={s.totalLabel}>Total payable</Text>
+              <Text style={s.totalCaption}>( Including delivery fee + 18% GST )</Text>
             </View>
 
-            <Text style={s.totalPrice}>
-              ₹{total}
-            </Text>
+            <Text style={s.totalPrice}>₹{total}</Text>
           </View>
         </FadeIn>
 
-        {/* Checkout */}
-        <FadeIn delay={150} style={s.checkout}>
+        {/* Payment CTA */}
+        <FadeIn delay={140} style={s.bottomSection}>
           <View style={s.secureRow}>
-            <Text style={s.secureIcon}>🔒</Text>
-            <Text style={s.secureText}>
-              Review your details before continuing to payment.
-            </Text>
+            <View style={s.secureIcon}>
+              <Ionicons name="shield-checkmark-outline" size={18} color="#1E6740" />
+            </View>
+
+            <View style={s.secureTextWrap}>
+              <Text style={s.secureTitle}>Almost ready to order</Text>
+              <Text style={s.secureText}>
+                Confirm your details on the next step.
+              </Text>
+            </View>
           </View>
 
           <Btn
-            title={`Proceed to pay ₹${total}`}
+            title={`Continue to payment · ₹${total}`}
             onPress={proceedToPay}
           />
 
           <Pressable
-            accessibilityRole="button"
             onPress={navigation.goBack}
+            accessibilityRole="button"
             style={s.backButton}
           >
-            <Text style={s.backText}>
-              Go back to menu
-            </Text>
+            <Ionicons name="arrow-back" size={15} color="#54705A" />
+            <Text style={s.backText}>Back to menu</Text>
           </Pressable>
         </FadeIn>
       </ScrollView>
-    </View>
-  );
-}
-
-function Step({ number, label, active }) {
-  return (
-    <View style={s.step}>
-      <View
-        style={[
-          s.stepCircle,
-          active && s.stepCircleActive,
-        ]}
-      >
-        <Text
-          style={[
-            s.stepNumber,
-            active && s.stepNumberActive,
-          ]}
-        >
-          {number}
-        </Text>
-      </View>
-
-      <Text
-        style={[
-          s.stepLabel,
-          active && s.stepLabelActive,
-        ]}
-      >
-        {label}
-      </Text>
     </View>
   );
 }
