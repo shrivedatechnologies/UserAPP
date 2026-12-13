@@ -1,8 +1,9 @@
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
     View,
     Text,
+    Image,
     ScrollView,
     Pressable,
     StatusBar,
@@ -12,325 +13,331 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { orderStyles as s } from "./OrdersScreen.styles";
 
-const COLORS = {
-    green: "#174A32",
-    cream: "#FFF9F0",
-    muted: "#818981",
+const FOOD_IMAGES = {
+    thali: require("../../images/indian-thali.jpg"),
+    dal: require("../../images/dal-rice.jpg"),
+    roti: require("../../images/roti-sabzi.jpg"),
+    paneer: require("../../images/paneer-curry.jpg"),
 };
 
-const SAMPLE_ORDERS = [
+const DEFAULT_ITEMS = [
     {
-        id: "DD1024",
-        date: "Today, 12:30 PM",
-        status: "Preparing",
-        type: "active",
-        items: "Daily Veg Thali × 2",
-        amount: 198,
-        emoji: "🍱",
-        statusColor: "#E8A23B",
-        statusBg: "#FFF0D8",
-        description: "Your meal is being prepared fresh.",
+        id: "1",
+        name: "Daily Veg Thali",
+        description: "A wholesome homemade meal",
+        ingredients: ["4 Chapatis", "Dal Tadka", "Seasonal Sabzi", "Rice"],
+        price: 99,
+        quantity: 1,
+        image: FOOD_IMAGES.thali,
+        tag: "BESTSELLER",
     },
     {
-        id: "DD1018",
-        date: "Yesterday, 1:15 PM",
-        status: "Delivered",
-        type: "past",
-        items: "Special Maharashtrian Thali × 1",
-        amount: 149,
-        emoji: "🍛",
-        statusColor: "#247346",
-        statusBg: "#E5F2E7",
-        description: "Delivered successfully.",
-    },
-    {
-        id: "DD1009",
-        date: "08 Dec 2026, 8:10 PM",
-        status: "Delivered",
-        type: "past",
-        items: "Dal Khichdi × 2",
-        amount: 158,
-        emoji: "🥘",
-        statusColor: "#247346",
-        statusBg: "#E5F2E7",
-        description: "Delivered successfully.",
+        id: "2",
+        name: "Paneer Special Thali",
+        description: "Rich, comforting and delicious",
+        ingredients: ["Paneer Curry", "Jeera Rice", "Fresh Roti", "Salad"],
+        price: 149,
+        quantity: 1,
+        image: FOOD_IMAGES.paneer,
+        tag: "CHEF'S PICK",
     },
 ];
 
+const DELIVERY_FEE = 20;
+
 export default function OrdersScreen({ navigation, route }) {
     const insets = useSafeAreaInsets();
-    const [filter, setFilter] = useState("All");
 
-    // Read cart details if MenuScreen navigated here with them.
-    const cart = route?.params?.cart;
-    const cartTotal = route?.params?.total;
+    const incomingCart = route?.params?.cart;
 
-    const hasCart = cart && Object.values(cart).some((qty) => qty > 0);
+    const [items, setItems] = useState(() => {
+        if (!Array.isArray(incomingCart) || incomingCart.length === 0) {
+            return DEFAULT_ITEMS;
+        }
 
-    const orders = SAMPLE_ORDERS.filter((order) => {
-        if (filter === "Active") return order.type === "active";
-        if (filter === "Past") return order.type === "past";
-        return true;
+        return incomingCart.map((item, index) => ({
+            ...item,
+            id: String(item.id ?? item.name ?? index),
+            price: Number(item.price ?? item.amount ?? 0),
+            quantity: Math.max(1, Number(item.quantity ?? 1)),
+            image: item.image ?? FOOD_IMAGES.thali,
+            ingredients: item.ingredients ?? [],
+        }));
     });
 
-    const trackOrder = (order) => {
-        Alert.alert(
-            "Order " + order.id,
-            order.type === "active"
-                ? "Current status: " + order.status + "\n" + order.description
-                : "This order has already been delivered."
+    const subtotal = useMemo(
+        () =>
+            items.reduce(
+                (sum, item) => sum + item.price * item.quantity,
+                0
+            ),
+        [items]
+    );
+
+    const delivery = items.length ? DELIVERY_FEE : 0;
+    const discount = subtotal >= 250 ? 20 : 0;
+    const total = subtotal + delivery - discount;
+
+    const totalQuantity = items.reduce(
+        (sum, item) => sum + item.quantity,
+        0
+    );
+
+    const updateQuantity = (id, amount) => {
+        setItems((current) =>
+            current
+                .map((item) =>
+                    item.id === id
+                        ? { ...item, quantity: item.quantity + amount }
+                        : item
+                )
+                .filter((item) => item.quantity > 0)
         );
     };
 
-    const reorder = (order) => {
+    const handleCheckout = () => {
+        if (!items.length) {
+            Alert.alert("Your cart is empty", "Add a meal to continue.");
+            return;
+        }
+
         Alert.alert(
-            "Reorder",
-            `Would you like to order "${order.items}" again?`,
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Browse menu",
-                    onPress: () => navigation.navigate("Menu"),
-                },
-            ]
+            "Continue to checkout",
+            `Your order total is ₹${total.toFixed(2)}.`,
+            [{ text: "Continue" }, { text: "Cancel", style: "cancel" }]
         );
     };
 
     return (
         <View style={[s.screen, { paddingTop: insets.top }]}>
-            <StatusBar
-                barStyle="dark-content"
-                backgroundColor={COLORS.cream}
-            />
+            <StatusBar barStyle="dark-content" backgroundColor="#FCFBF7" />
+
+            {/* Top navigation */}
+            <View style={s.header}>
+                <Pressable
+                    onPress={() => navigation?.goBack()}
+                    style={s.backButton}
+                    accessibilityRole="button"
+                    accessibilityLabel="Go back"
+                >
+                    <Ionicons name="arrow-back" size={21} color="#244D35" />
+                </Pressable>
+
+                <View style={s.headerText}>
+                    <Text style={s.headerTitle}>My basket</Text>
+                    <Text style={s.headerSubtitle}>
+                        {totalQuantity} {totalQuantity === 1 ? "item" : "items"} selected
+                    </Text>
+                </View>
+
+                <View style={s.brandMark}>
+                    <Ionicons name="leaf" size={22} color="#FFFFFF" />
+                </View>
+            </View>
 
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{
-                    paddingBottom: Math.max(insets.bottom, 20) + 25,
-                }}
+                contentContainerStyle={s.scrollContent}
             >
-                <View style={s.header}>
-                    <View>
-                        <Text style={s.brand}>DABBA DAILY</Text>
-                        <Text style={s.title}>My Orders</Text>
-                        <Text style={s.subtitle}>
-                            Your meals, all in one place.
-                        </Text>
-                    </View>
-
-                    <View style={s.headerIcon}>
-                        <Ionicons
-                            name="receipt-outline"
-                            size={27}
-                            color={COLORS.green}
-                        />
-                    </View>
-                </View>
-
-                {hasCart && (
-                    <View style={s.cartNotice}>
-                        <View style={s.cartNoticeIcon}>
-                            <Ionicons
-                                name="cart-outline"
-                                size={23}
-                                color={COLORS.green}
-                            />
-                        </View>
-
-                        <View style={s.cartNoticeText}>
-                            <Text style={s.cartNoticeTitle}>Your cart is ready</Text>
-                            <Text style={s.cartNoticeSubtitle}>
-                                Total: ₹{cartTotal ?? 0}. Continue to the menu to review
-                                your selection.
-                            </Text>
-                        </View>
-
-                        <Pressable
-                            onPress={() => navigation.navigate("Menu")}
-                            style={s.cartAction}
-                        >
-                            <Ionicons
-                                name="chevron-forward"
-                                size={20}
-                                color={COLORS.green}
-                            />
-                        </Pressable>
-                    </View>
-                )}
-
-                <View style={s.summaryCard}>
-                    <View style={s.summaryIcon}>
-                        <Ionicons
-                            name="fast-food-outline"
-                            size={25}
-                            color="#FFFFFF"
-                        />
-                    </View>
-
-                    <View style={s.summaryText}>
-                        <Text style={s.summaryTitle}>Good food, good mood!</Text>
-                        <Text style={s.summarySubtitle}>
-                            Check the status of your orders below.
-                        </Text>
-                    </View>
-                </View>
-
-                <View style={s.filterRow}>
-                    {["All", "Active", "Past"].map((item) => {
-                        const selected = filter === item;
-
-                        return (
-                            <Pressable
-                                key={item}
-                                onPress={() => setFilter(item)}
-                                style={[
-                                    s.filterButton,
-                                    selected && s.filterSelected,
-                                ]}
-                            >
-                                <Text
-                                    style={[
-                                        s.filterText,
-                                        selected && s.filterTextSelected,
-                                    ]}
-                                >
-                                    {item}
-                                </Text>
-                            </Pressable>
-                        );
-                    })}
-                </View>
-
-                <View style={s.listHeading}>
-                    <Text style={s.sectionTitle}>
-                        {filter === "Active"
-                            ? "Active orders"
-                            : filter === "Past"
-                                ? "Order history"
-                                : "Recent orders"}
+                {/* Premium heading */}
+                <View style={s.intro}>
+                    <Text style={s.eyebrow}>MADE WITH CARE</Text>
+                    <Text style={s.heading}>
+                        Good food.{"\n"}
+                        <Text style={s.headingAccent}>Good mood.</Text>
                     </Text>
-                    <Text style={s.countText}>{orders.length} orders</Text>
+                    <Text style={s.introText}>
+                        Your favourite homemade meals, freshly prepared for you.
+                    </Text>
                 </View>
 
-                {orders.length > 0 ? (
-                    <View style={s.orderList}>
-                        {orders.map((order) => (
-                            <View key={order.id} style={s.orderCard}>
-                                <View style={s.orderTop}>
-                                    <View style={s.foodIcon}>
-                                        <Text style={s.foodEmoji}>{order.emoji}</Text>
-                                    </View>
+                {/* Delivery information */}
+                <View style={s.deliveryCard}>
+                    <View style={s.deliveryIcon}>
+                        <Ionicons name="time-outline" size={22} color="#376D49" />
+                    </View>
+                    <View style={s.deliveryText}>
+                        <Text style={s.deliveryTitle}>Freshly prepared</Text>
+                        <Text style={s.deliverySubtitle}>
+                            Made fresh when your order is confirmed
+                        </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color="#92998E" />
+                </View>
 
-                                    <View style={s.orderInfo}>
-                                        <Text style={s.orderId}>Order #{order.id}</Text>
-                                        <Text style={s.orderDate}>{order.date}</Text>
-                                    </View>
+                <View style={s.sectionHeading}>
+                    <View>
+                        <Text style={s.sectionTitle}>Your selection</Text>
+                        <Text style={s.sectionSubtitle}>
+                            Delicious choices, all in one place
+                        </Text>
+                    </View>
+                    <View style={s.countBadge}>
+                        <Text style={s.countBadgeText}>{items.length}</Text>
+                    </View>
+                </View>
 
-                                    <View
-                                        style={[
-                                            s.statusBadge,
-                                            { backgroundColor: order.statusBg },
-                                        ]}
-                                    >
-                                        <View
-                                            style={[
-                                                s.statusDot,
-                                                { backgroundColor: order.statusColor },
-                                            ]}
-                                        />
-                                        <Text
-                                            style={[
-                                                s.statusText,
-                                                { color: order.statusColor },
-                                            ]}
-                                        >
-                                            {order.status}
-                                        </Text>
-                                    </View>
+                {items.map((item, index) => (
+                    <View key={item.id} style={s.foodCard}>
+                        <View style={s.photoContainer}>
+                            <Image
+                                source={item.image}
+                                style={s.foodPhoto}
+                                resizeMode="cover"
+                            />
+                            {item.tag ? (
+                                <View style={s.photoTag}>
+                                    <Text style={s.photoTagText}>{item.tag}</Text>
+                                </View>
+                            ) : null}
+                        </View>
+
+                        <View style={s.foodInfo}>
+                            <Text style={s.foodName}>{item.name}</Text>
+
+                            <Text style={s.foodDescription} numberOfLines={2}>
+                                {item.description || "Freshly prepared with care"}
+                            </Text>
+
+                            {item.ingredients.slice(0, 4).map((ingredient) => (
+                                <View key={ingredient} style={s.ingredientRow}>
+                                    <View style={s.ingredientDot} />
+                                    <Text style={s.ingredientText} numberOfLines={1}>
+                                        {ingredient}
+                                    </Text>
+                                </View>
+                            ))}
+
+                            <View style={s.foodBottom}>
+                                <View>
+                                    <Text style={s.priceCaption}>ITEM TOTAL</Text>
+                                    <Text style={s.foodPrice}>
+                                        ₹{(item.price * item.quantity).toFixed(0)}
+                                    </Text>
                                 </View>
 
-                                <View style={s.separator} />
+                                <View style={s.quantityControl}>
+                                    <Pressable
+                                        onPress={() => updateQuantity(item.id, -1)}
+                                        style={s.quantityButton}
+                                        accessibilityLabel={`Remove one ${item.name}`}
+                                    >
+                                        <Ionicons name="remove" size={17} color="#28583B" />
+                                    </Pressable>
 
-                                <Text style={s.itemsLabel}>ITEMS</Text>
-                                <Text style={s.itemsText}>{order.items}</Text>
-
-                                <View style={s.separator} />
-
-                                <View style={s.orderBottom}>
-                                    <View>
-                                        <Text style={s.totalLabel}>Total amount</Text>
-                                        <Text style={s.amount}>₹{order.amount}</Text>
-                                    </View>
+                                    <Text style={s.quantityText}>{item.quantity}</Text>
 
                                     <Pressable
-                                        onPress={() => reorder(order)}
-                                        style={s.reorderButton}
+                                        onPress={() => updateQuantity(item.id, 1)}
+                                        style={s.addQuantityButton}
+                                        accessibilityLabel={`Add one ${item.name}`}
                                     >
-                                        <Ionicons
-                                            name="refresh-outline"
-                                            size={16}
-                                            color={COLORS.green}
-                                        />
-                                        <Text style={s.reorderText}>Reorder</Text>
+                                        <Ionicons name="add" size={17} color="#FFFFFF" />
                                     </Pressable>
                                 </View>
-
-                                {order.type === "active" && (
-                                    <Pressable
-                                        onPress={() => trackOrder(order)}
-                                        style={s.trackButton}
-                                    >
-                                        <Ionicons
-                                            name="navigate-outline"
-                                            size={18}
-                                            color="#FFFFFF"
-                                        />
-                                        <Text style={s.trackText}>Track order</Text>
-                                        <Ionicons
-                                            name="arrow-forward"
-                                            size={17}
-                                            color="#FFFFFF"
-                                        />
-                                    </Pressable>
-                                )}
                             </View>
-                        ))}
+                        </View>
+                    </View>
+                ))}
+
+                {items.length === 0 ? (
+                    <View style={s.emptyState}>
+                        <Ionicons name="restaurant-outline" size={46} color="#52775B" />
+                        <Text style={s.emptyTitle}>Something delicious is missing</Text>
+                        <Text style={s.emptySubtitle}>
+                            Explore our menu and find your next favourite meal.
+                        </Text>
+                        <Pressable
+                            style={s.menuButton}
+                            onPress={() => navigation?.navigate("Menu")}
+                        >
+                            <Text style={s.menuButtonText}>Explore menu</Text>
+                        </Pressable>
                     </View>
                 ) : (
-                    <View style={s.emptyCard}>
-                        <View style={s.emptyIcon}>
-                            <Ionicons
-                                name="receipt-outline"
-                                size={39}
-                                color={COLORS.green}
-                            />
+                    <>
+                        <Pressable
+                            style={s.addMoreButton}
+                            onPress={() => navigation?.navigate("Menu")}
+                        >
+                            <Ionicons name="add-circle-outline" size={21} color="#28583B" />
+                            <Text style={s.addMoreText}>Add another favourite</Text>
+                            <Ionicons name="arrow-up-right" size={18} color="#28583B" />
+                        </Pressable>
+
+                        {/* Bill */}
+                        <View style={s.billCard}>
+                            <Text style={s.billTitle}>Order summary</Text>
+
+                            <View style={s.billRow}>
+                                <Text style={s.billLabel}>Item subtotal</Text>
+                                <Text style={s.billValue}>₹{subtotal.toFixed(2)}</Text>
+                            </View>
+
+                            <View style={s.billRow}>
+                                <Text style={s.billLabel}>Delivery fee</Text>
+                                <Text style={s.billValue}>
+                                    {delivery ? `₹${delivery.toFixed(2)}` : "FREE"}
+                                </Text>
+                            </View>
+
+                            <View style={s.billRow}>
+                                <Text style={s.billLabel}>Meal savings</Text>
+                                <Text style={s.discountValue}>
+                                    −₹{discount.toFixed(2)}
+                                </Text>
+                            </View>
+
+                            {subtotal < 250 && (
+                                <Text style={s.savingsHint}>
+                                    Add ₹{250 - subtotal} more to unlock ₹20 off.
+                                </Text>
+                            )}
+
+                            <View style={s.billDivider} />
+
+                            <View style={s.totalRow}>
+                                <View>
+                                    <Text style={s.totalLabel}>Grand total</Text>
+                                    <Text style={s.totalCaption}>Inclusive of listed charges</Text>
+                                </View>
+                                <Text style={s.totalValue}>₹{total.toFixed(2)}</Text>
+                            </View>
                         </View>
 
-                        <Text style={s.emptyTitle}>No orders here yet</Text>
-                        <Text style={s.emptySubtitle}>
-                            {filter === "Active"
-                                ? "Your active orders will appear here."
-                                : "Your delicious journey starts with your first order."}
-                        </Text>
-
-                        <Pressable
-                            onPress={() => navigation.navigate("Menu")}
-                            style={s.browseButton}
-                        >
-                            <Text style={s.browseButtonText}>Explore menu</Text>
-                            <Ionicons
-                                name="arrow-forward"
-                                size={18}
-                                color="#FFFFFF"
-                            />
-                        </Pressable>
-                    </View>
+                        <View style={s.footerNote}>
+                            <Ionicons name="heart" size={14} color="#6D8B62" />
+                            <Text style={s.footerNoteText}>
+                                Homemade goodness in every bite.
+                            </Text>
+                        </View>
+                    </>
                 )}
-
-                <Text style={s.footer}>
-                    Fresh meals. Happy hearts. ❤️
-                </Text>
             </ScrollView>
+
+            {/* Fixed checkout bar */}
+            {items.length > 0 && (
+                <View
+                    style={[
+                        s.checkoutBar,
+                        { paddingBottom: Math.max(insets.bottom, 12) },
+                    ]}
+                >
+                    <View style={s.checkoutPrice}>
+                        <Text style={s.checkoutCaption}>TOTAL PAYABLE</Text>
+                        <Text style={s.checkoutAmount}>₹{total.toFixed(2)}</Text>
+                    </View>
+
+                    <Pressable
+                        onPress={handleCheckout}
+                        style={s.checkoutButton}
+                        accessibilityRole="button"
+                    >
+                        <Text style={s.checkoutButtonText}>Checkout</Text>
+                        <Ionicons name="arrow-forward" size={19} color="#FFFFFF" />
+                    </Pressable>
+                </View>
+            )}
         </View>
     );
 }

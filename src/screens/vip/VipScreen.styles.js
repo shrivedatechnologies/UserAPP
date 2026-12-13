@@ -1,409 +1,425 @@
+// screens/vip/VipScreen.styles.js
 
 import { StyleSheet } from "react-native";
-import { C } from "../../theme/colors";
+
+const C = {
+    background: "#F7F6EF",
+    white: "#FFFFFF",
+    green: "#174832",
+    greenDark: "#103624",
+    greenSoft: "#EAF2E9",
+    gold: "#D7B563",
+    goldSoft: "#FBF4E2",
+    text: "#26382B",
+    muted: "#818A7E",
+    border: "#E8E9DF",
+    track: "#E7EDE4",
+};
 
 export const s = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: C.bg || "#FFF9F0",
+        backgroundColor: C.background,
     },
-
     content: {
-        paddingHorizontal: 18,
-        paddingTop: 14,
-        paddingBottom: 36,
+        paddingHorizontal: 20,
+        paddingBottom: 35,
     },
 
+    // Header
     header: {
         flexDirection: "row",
-        alignItems: "center",
         justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 22,
+    },
+    eyebrow: {
+        color: C.green,
+        fontSize: 9,
+        fontWeight: "900",
+        letterSpacing: 1.8,
+        marginBottom: 7,
+    },
+    heading: {
+        color: C.text,
+        fontSize: 25,
+        fontWeight: "900",
+        letterSpacing: -0.7,
+    },
+    subtitle: {
+        color: C.muted,
+        fontSize: 12,
+        marginTop: 6,
+    },
+    headerIcon: {
+        width: 46,
+        height: 46,
+        borderRadius: 16,
+        backgroundColor: C.goldSoft,
+        borderWidth: 1,
+        borderColor: "#EDE0BD",
+        alignItems: "center",
+        justifyContent: "center",
+        marginLeft: 10,
+    },
+    headerEmoji: {
+        color: C.green,
+        fontSize: 24,
+        fontWeight: "800",
+    },
+
+    // Membership card
+    cardWrap: {
         marginBottom: 22,
     },
 
-    eyebrow: {
-        color: C.green || "#247346",
-        fontSize: 10,
-        fontWeight: "900",
-        letterSpacing: 2,
-        marginBottom: 7,
-    },
-
-    heading: {
-        color: C.ink || "#183B2A",
-        fontSize: 27,
-        fontWeight: "900",
-        letterSpacing: -0.8,
-    },
-
-    subtitle: {
-        color: C.mute || "#7B877E",
-        fontSize: 13,
-        marginTop: 5,
-    },
-
-    headerIcon: {
-        height: 49,
-        width: 49,
-        borderRadius: 17,
-        backgroundColor: C.mint || "#E5F2E7",
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: 1,
-        borderColor: "#D3E7D5",
-    },
-
-    headerEmoji: {
-        color: C.green || "#247346",
-        fontSize: 29,
-        fontWeight: "900",
-    },
-
-    cardWrap: {
-        marginBottom: 18,
-    },
-
+    // General panel
     panel: {
-        backgroundColor: C.card || "#FFFFFF",
-        borderRadius: 23,
-        padding: 18,
-        marginBottom: 17,
+        backgroundColor: C.white,
+        borderRadius: 22,
         borderWidth: 1,
-        borderColor: C.line || "#E8EDE6",
-        shadowColor: "#173D27",
-        shadowOpacity: 0.055,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: 5 },
+        borderColor: C.border,
+        padding: 18,
+        marginBottom: 18,
+        shadowColor: "#183B27",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.045,
+        shadowRadius: 10,
         elevation: 2,
     },
-
     panelTop: {
         flexDirection: "row",
         alignItems: "center",
         marginBottom: 20,
     },
-
     smallIcon: {
-        width: 48,
-        height: 48,
-        borderRadius: 16,
-        backgroundColor: C.mint || "#E5F2E7",
+        width: 46,
+        height: 46,
+        borderRadius: 15,
+        backgroundColor: C.greenSoft,
         alignItems: "center",
         justifyContent: "center",
         marginRight: 12,
     },
-
     smallIconText: {
-        fontSize: 25,
+        fontSize: 23,
     },
-
     panelHeadingWrap: {
         flex: 1,
     },
-
     panelTitle: {
-        color: C.ink || "#183B2A",
-        fontSize: 18,
-        fontWeight: "900",
-        letterSpacing: -0.3,
+        color: C.text,
+        fontSize: 16,
+        fontWeight: "800",
+        letterSpacing: -0.2,
     },
-
     panelSubtitle: {
-        color: C.mute || "#7B877E",
-        fontSize: 12,
+        color: C.muted,
+        fontSize: 11,
+        lineHeight: 16,
         marginTop: 5,
     },
-
-    priceRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingVertical: 17,
-        paddingHorizontal: 15,
-        backgroundColor: C.bg || "#FFF9F0",
-        borderRadius: 17,
-        borderWidth: 1,
-        borderColor: "#F0E8D9",
-    },
-
-    priceLabel: {
-        color: C.mute || "#7B877E",
-        fontSize: 11,
-        fontWeight: "700",
-        marginBottom: 5,
-    },
-
-    priceLine: {
-        flexDirection: "row",
-        alignItems: "baseline",
-    },
-
-    price: {
-        color: C.green || "#247346",
-        fontSize: 30,
-        fontWeight: "900",
-        letterSpacing: -1,
-    },
-
-    perMonth: {
-        color: C.mute || "#7B877E",
-        fontSize: 12,
-    },
-
-    mealBadge: {
-        paddingVertical: 8,
-        paddingHorizontal: 10,
-        borderRadius: 10,
-        backgroundColor: "#E3F0E4",
-    },
-
-    mealBadgeText: {
-        color: C.green || "#247346",
-        fontSize: 10,
-        fontWeight: "900",
-        letterSpacing: 0.7,
-    },
-
-    description: {
-        color: C.mute || "#727E74",
-        fontSize: 13,
-        lineHeight: 21,
-        marginTop: 14,
-        marginBottom: 15,
-    },
-
-    featureList: {
-        marginBottom: 19,
-    },
-
-    featureRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 12,
-    },
-
-    checkCircle: {
-        width: 21,
-        height: 21,
-        borderRadius: 11,
-        backgroundColor: "#E2F1E3",
-        alignItems: "center",
-        justifyContent: "center",
-        marginRight: 10,
-    },
-
-    checkMark: {
-        color: C.green || "#247346",
-        fontSize: 12,
-        fontWeight: "900",
-    },
-
-    featureText: {
-        flex: 1,
-        color: C.ink || "#183B2A",
-        fontSize: 12,
-        fontWeight: "600",
-    },
-
-    primaryButton: {
-        marginTop: 3,
-    },
-
-    helperText: {
-        color: C.mute || "#7B877E",
-        fontSize: 10,
-        lineHeight: 16,
-        textAlign: "center",
-        marginTop: 11,
-    },
-
     sectionEyebrow: {
-        color: C.green || "#247346",
-        fontSize: 10,
+        color: C.green,
+        fontSize: 9,
         fontWeight: "900",
         letterSpacing: 1.5,
         marginBottom: 7,
     },
 
+    // Pricing
+    priceRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        backgroundColor: "#F8F8F2",
+        borderRadius: 16,
+        padding: 15,
+        marginBottom: 16,
+        borderWidth: 1,
+        borderColor: "#EFF0E8",
+    },
+    priceLabel: {
+        color: C.muted,
+        fontSize: 10,
+        fontWeight: "600",
+    },
+    priceLine: {
+        flexDirection: "row",
+        alignItems: "baseline",
+        marginTop: 4,
+    },
+    price: {
+        color: C.green,
+        fontSize: 28,
+        fontWeight: "900",
+        letterSpacing: -0.7,
+    },
+    perMonth: {
+        color: C.muted,
+        fontSize: 11,
+        marginLeft: 3,
+    },
+    mealBadge: {
+        backgroundColor: C.goldSoft,
+        borderRadius: 10,
+        paddingHorizontal: 11,
+        paddingVertical: 8,
+        borderWidth: 1,
+        borderColor: "#EDE0BD",
+    },
+    mealBadgeText: {
+        color: "#866725",
+        fontSize: 9,
+        fontWeight: "900",
+        letterSpacing: 0.5,
+    },
+    description: {
+        color: C.muted,
+        fontSize: 12,
+        lineHeight: 19,
+        marginBottom: 15,
+    },
+
+    // Features
+    featureList: {
+        marginBottom: 19,
+        gap: 12,
+    },
+    featureRow: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    checkCircle: {
+        width: 21,
+        height: 21,
+        borderRadius: 11,
+        backgroundColor: C.greenSoft,
+        alignItems: "center",
+        justifyContent: "center",
+        marginRight: 10,
+    },
+    checkMark: {
+        color: C.green,
+        fontSize: 12,
+        fontWeight: "900",
+    },
+    featureText: {
+        color: C.text,
+        fontSize: 12,
+        fontWeight: "600",
+        flex: 1,
+    },
+
+    // Buttons and links
+    primaryButton: {
+        borderRadius: 14,
+        minHeight: 49,
+    },
+    secondaryButton: {
+        marginTop: 18,
+        borderRadius: 13,
+        minHeight: 46,
+    },
+    renewButton: {
+        marginTop: 14,
+        borderRadius: 13,
+        minHeight: 47,
+    },
+    helperText: {
+        color: C.muted,
+        fontSize: 10,
+        lineHeight: 15,
+        textAlign: "center",
+        marginTop: 12,
+    },
     forgotButton: {
         alignSelf: "center",
         paddingVertical: 13,
         paddingHorizontal: 10,
     },
-
     link: {
-        color: C.green || "#247346",
+        color: C.green,
         fontSize: 12,
         fontWeight: "800",
     },
 
+    // Membership status
     statusHeader: {
         flexDirection: "row",
-        alignItems: "center",
         justifyContent: "space-between",
-        marginBottom: 17,
+        alignItems: "center",
+        marginBottom: 18,
+        gap: 10,
     },
-
     activeBadge: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#E4F3E5",
-        borderRadius: 20,
-        paddingVertical: 7,
+        backgroundColor: C.greenSoft,
         paddingHorizontal: 10,
+        paddingVertical: 7,
+        borderRadius: 20,
     },
-
     activeDot: {
         width: 6,
         height: 6,
         borderRadius: 3,
-        backgroundColor: "#26834C",
+        backgroundColor: "#2F8C55",
         marginRight: 6,
     },
-
     activeText: {
-        color: "#247346",
+        color: C.green,
         fontSize: 10,
         fontWeight: "800",
     },
 
+    // Tiffin progress
     progressCard: {
-        backgroundColor: C.bg || "#FFF9F0",
+        backgroundColor: "#F7F8F2",
         borderRadius: 17,
         padding: 15,
-        marginBottom: 17,
         borderWidth: 1,
-        borderColor: "#F0E8D9",
+        borderColor: "#ECEFE6",
     },
-
     progressHeading: {
         flexDirection: "row",
-        alignItems: "center",
         justifyContent: "space-between",
-        marginBottom: 12,
+        alignItems: "center",
+        marginBottom: 13,
     },
-
     progressTitle: {
-        color: C.ink || "#183B2A",
+        color: C.text,
         fontSize: 12,
-        fontWeight: "800",
+        fontWeight: "700",
     },
-
     progressCount: {
-        color: C.green || "#247346",
+        color: C.green,
         fontSize: 15,
         fontWeight: "900",
     },
-
     progressTrack: {
         height: 8,
-        borderRadius: 5,
+        borderRadius: 8,
         overflow: "hidden",
-        backgroundColor: "#E4E8DF",
+        backgroundColor: C.track,
     },
-
     progressFill: {
         height: "100%",
-        borderRadius: 5,
-        backgroundColor: C.green || "#247346",
+        borderRadius: 8,
+        backgroundColor: C.green,
     },
-
     progressHint: {
-        color: C.mute || "#7B877E",
-        fontSize: 11,
-        marginTop: 9,
+        color: C.muted,
+        fontSize: 10,
+        marginTop: 10,
+    },
+    progressMessage: {
+        color: C.muted,
+        fontSize: 10,
+        lineHeight: 15,
+        marginTop: 10,
     },
 
+    // Member details
+    detailsHeading: {
+        color: C.text,
+        fontSize: 12,
+        fontWeight: "800",
+        marginTop: 20,
+        marginBottom: 4,
+    },
     details: {
-        marginBottom: 10,
+        marginTop: 10,
     },
 
-    secondaryButton: {
-        marginTop: 8,
-    },
-
-    renewButton: {
-        marginTop: 13,
-    },
-
+    // Lock membership
     lockButton: {
-        alignItems: "center",
-        justifyContent: "center",
-        paddingVertical: 13,
-        marginBottom: 18,
+        alignSelf: "center",
+        paddingVertical: 12,
+        paddingHorizontal: 14,
+        marginBottom: 20,
     },
-
     lockButtonText: {
-        color: C.green || "#247346",
+        color: C.green,
         fontSize: 12,
         fontWeight: "800",
     },
 
+    // Helpful information
     infoPanel: {
-        padding: 18,
+        backgroundColor: C.white,
         borderRadius: 22,
-        backgroundColor: C.mint || "#E5F2E7",
-        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: C.border,
+        paddingHorizontal: 18,
+        paddingTop: 19,
+        paddingBottom: 8,
+        marginBottom: 18,
     },
-
     infoTitle: {
-        color: C.ink || "#183B2A",
-        fontSize: 16,
+        color: C.text,
+        fontSize: 15,
         fontWeight: "900",
-        marginBottom: 13,
+        marginBottom: 7,
     },
-
+    infoSubtitle: {
+        color: C.muted,
+        fontSize: 11,
+        lineHeight: 16,
+        marginTop: -1,
+        marginBottom: 15,
+    },
     stepRow: {
         flexDirection: "row",
         alignItems: "stretch",
     },
-
     stepNumber: {
         width: 34,
         height: 34,
         borderRadius: 12,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: C.greenSoft,
         alignItems: "center",
         justifyContent: "center",
         marginRight: 12,
         marginTop: 2,
     },
-
     stepNumberText: {
-        color: C.green || "#247346",
+        color: C.green,
         fontSize: 10,
         fontWeight: "900",
     },
-
     stepContent: {
         flex: 1,
-        paddingBottom: 17,
-        marginBottom: 14,
+        paddingBottom: 19,
+        paddingTop: 2,
     },
-
     stepBorder: {
-        borderBottomWidth: 1,
-        borderBottomColor: "#D2E4D4",
+        borderLeftWidth: 1,
+        borderLeftColor: "#E6E9DF",
+        marginLeft: -29,
+        paddingLeft: 29,
+        marginTop: 32,
     },
-
     stepTitle: {
-        color: C.ink || "#183B2A",
+        color: C.text,
         fontSize: 12,
         fontWeight: "800",
-        marginBottom: 4,
     },
-
     stepDetail: {
-        color: C.mute || "#66766B",
+        color: C.muted,
         fontSize: 11,
-        lineHeight: 17,
+        lineHeight: 16,
+        marginTop: 4,
     },
 
+    // Footer
     footer: {
-        color: C.mute || "#7B877E",
-        fontSize: 11,
-        lineHeight: 18,
+        color: C.muted,
+        fontSize: 10,
+        lineHeight: 16,
         textAlign: "center",
-        paddingHorizontal: 18,
+        paddingHorizontal: 12,
+        marginTop: 1,
+        marginBottom: 8,
     },
 });

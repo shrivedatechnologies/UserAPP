@@ -15,7 +15,7 @@ export const menuStyles = StyleSheet.create({
         justifyContent: "space-between",
     },
     eyebrow: {
-        fontSize: 11,
+        fontSize: 15,
         fontWeight: "800",
         letterSpacing: 2,
         color: "#247346",
@@ -155,9 +155,6 @@ export const menuStyles = StyleSheet.create({
         justifyContent: "center",
         position: "relative",
     },
-    foodEmoji: {
-        fontSize: 48,
-    },
     foodTag: {
         position: "absolute",
         top: 7,
@@ -166,6 +163,19 @@ export const menuStyles = StyleSheet.create({
         paddingHorizontal: 7,
         paddingVertical: 4,
         borderRadius: 7,
+    },
+    foodImage: {
+        width: "50%",
+        height: 130,
+        position: "relative",
+        overflow: "hidden",
+        borderTopLeftRadius: 18,
+        borderTopRightRadius: 18,
+    },
+
+    foodPhoto: {
+        width: "100%",
+        height: "100%",
     },
     foodTagText: {
         color: "#174A32",

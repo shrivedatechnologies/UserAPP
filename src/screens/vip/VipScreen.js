@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -10,7 +9,6 @@ import {
 import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { C } from "../../theme/colors";
 import { MONTHLY_BASE } from "../../constants/data";
 import { vipStatus } from "../../utils/helpers";
 import { useApp } from "../../context/AppContext";
@@ -33,17 +31,18 @@ export default function VipScreen({ navigation }) {
   const { top } = useSafeAreaInsets();
 
   const hasCard = Boolean(vip && vip.status === "active");
+
   const remaining = Math.max(
     0,
     Math.min(TOTAL_TIFFINS, Number(vip?.tiffinsLeft ?? 0))
   );
 
   const status = vip ? vipStatus(vip) : null;
+
   const needsRenewal = Boolean(
     vip && (!hasCard || status?.key !== "active")
   );
 
-  // Lock the card and clear the password when leaving this screen.
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -58,9 +57,31 @@ export default function VipScreen({ navigation }) {
     navigation.navigate("VipKyc");
   };
 
+  const lockCard = () => {
+    setCardUnlocked(false);
+    setAsk(false);
+    setPw("");
+  };
+
+  const handleCardPress = () => {
+    if (!hasCard) {
+      openMembership();
+      return;
+    }
+
+    if (cardUnlocked) {
+      lockCard();
+    } else {
+      setAsk(true);
+    }
+  };
+
   const tryUnlock = () => {
-    if (!pw) {
-      Alert.alert("Password required", "Enter your VIP card password.");
+    if (!pw.trim()) {
+      Alert.alert(
+        "Password required",
+        "Enter your VIP card password."
+      );
       return;
     }
 
@@ -126,9 +147,15 @@ export default function VipScreen({ navigation }) {
       >
         {/* Header */}
         <View style={s.header}>
-          <View>
-            <Text style={s.eyebrow}>DABBA DAILY MEMBERSHIP</Text>
-            <Text style={s.heading}>VIP Monthly Plan</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={s.eyebrow}>
+              DABBA DAILY MEMBERSHIP
+            </Text>
+
+            <Text style={s.heading}>
+              VIP Membership
+            </Text>
+
             <Text style={s.subtitle}>
               Your daily meals, made simpler.
             </Text>
@@ -139,23 +166,13 @@ export default function VipScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Membership card */}
+        {/* Premium membership card */}
         <FadeIn>
           <View style={s.cardWrap}>
             <VipCard
               vip={hasCard ? vip : null}
               locked={!hasCard || !cardUnlocked}
-              onUnlock={() => {
-                if (!hasCard) {
-                  openMembership();
-                } else if (cardUnlocked) {
-                  setCardUnlocked(false);
-                  setAsk(false);
-                  setPw("");
-                } else {
-                  setAsk(true);
-                }
-              }}
+              onUnlock={handleCardPress}
             />
           </View>
         </FadeIn>
@@ -167,8 +184,12 @@ export default function VipScreen({ navigation }) {
               <View style={s.smallIcon}>
                 <Text style={s.smallIconText}>🍱</Text>
               </View>
+
               <View style={s.panelHeadingWrap}>
-                <Text style={s.panelTitle}>Your everyday meal plan</Text>
+                <Text style={s.panelTitle}>
+                  Your everyday meal plan
+                </Text>
+
                 <Text style={s.panelSubtitle}>
                   30 tiffins. One simple monthly plan.
                 </Text>
@@ -177,21 +198,33 @@ export default function VipScreen({ navigation }) {
 
             <View style={s.priceRow}>
               <View>
-                <Text style={s.priceLabel}>Starting from</Text>
+                <Text style={s.priceLabel}>
+                  Starting from
+                </Text>
+
                 <View style={s.priceLine}>
-                  <Text style={s.price}>₹{MONTHLY_BASE}</Text>
-                  <Text style={s.perMonth}> / month</Text>
+                  <Text style={s.price}>
+                    ₹{MONTHLY_BASE}
+                  </Text>
+
+                  <Text style={s.perMonth}>
+                    {" "} / month
+                  </Text>
                 </View>
               </View>
+
               <View style={s.mealBadge}>
-                <Text style={s.mealBadgeText}>30 MEALS</Text>
+                <Text style={s.mealBadgeText}>
+                  30 MEALS
+                </Text>
               </View>
             </View>
 
             <Text style={s.description}>
-              The base plan plus your zone's delivery charge. Complete
-              verification, choose your daily delivery slot, and get your
-              membership card.
+              The base plan plus your zone's delivery
+              charge. Complete verification, choose your
+              daily delivery slot, and get your membership
+              card.
             </Text>
 
             <View style={s.featureList}>
@@ -207,8 +240,8 @@ export default function VipScreen({ navigation }) {
             />
 
             <Text style={s.helperText}>
-              Aadhaar and selfie verification are handled in the membership
-              flow.
+              Aadhaar and selfie verification are handled
+              in the membership flow.
             </Text>
           </FadeIn>
         )}
@@ -216,10 +249,17 @@ export default function VipScreen({ navigation }) {
         {/* Password unlock */}
         {hasCard && ask && !cardUnlocked && (
           <FadeIn style={s.panel}>
-            <Text style={s.sectionEyebrow}>PRIVATE MEMBERSHIP</Text>
-            <Text style={s.panelTitle}>Unlock your VIP card</Text>
+            <Text style={s.sectionEyebrow}>
+              PRIVATE MEMBERSHIP
+            </Text>
+
+            <Text style={s.panelTitle}>
+              Unlock your VIP card
+            </Text>
+
             <Text style={s.description}>
-              Enter your card password to view your membership details.
+              Enter your card password to view your
+              membership details.
             </Text>
 
             <Field
@@ -242,30 +282,43 @@ export default function VipScreen({ navigation }) {
               accessibilityRole="button"
               style={s.forgotButton}
             >
-              <Text style={s.link}>Forgot card password?</Text>
+              <Text style={s.link}>
+                Forgot card password?
+              </Text>
             </Pressable>
           </FadeIn>
         )}
 
-        {/* Unlocked membership details */}
+        {/* Unlocked membership dashboard */}
         {hasCard && cardUnlocked && (
           <>
             <FadeIn style={s.panel}>
               <View style={s.statusHeader}>
-                <View>
-                  <Text style={s.sectionEyebrow}>MEMBERSHIP DETAILS</Text>
-                  <Text style={s.panelTitle}>Your monthly benefits</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.sectionEyebrow}>
+                    MEMBERSHIP DETAILS
+                  </Text>
+
+                  <Text style={s.panelTitle}>
+                    Your monthly benefits
+                  </Text>
                 </View>
 
                 <View style={s.activeBadge}>
                   <View style={s.activeDot} />
-                  <Text style={s.activeText}>Unlocked</Text>
+                  <Text style={s.activeText}>
+                    Unlocked
+                  </Text>
                 </View>
               </View>
 
+              {/* Tiffin progress */}
               <View style={s.progressCard}>
                 <View style={s.progressHeading}>
-                  <Text style={s.progressTitle}>Tiffins remaining</Text>
+                  <Text style={s.progressTitle}>
+                    Tiffins remaining
+                  </Text>
+
                   <Text style={s.progressCount}>
                     {remaining}/{TOTAL_TIFFINS}
                   </Text>
@@ -283,24 +336,37 @@ export default function VipScreen({ navigation }) {
                 <Text style={s.progressHint}>
                   {remaining === 0
                     ? "All tiffins have been used."
-                    : `${remaining} tiffin${remaining === 1 ? "" : "s"} left in your plan.`}
+                    : `${remaining} tiffin${remaining === 1 ? "" : "s"
+                    } left in your plan.`}
                 </Text>
               </View>
+
+              <Text style={s.detailsHeading}>
+                Delivery information
+              </Text>
 
               <View style={s.details}>
                 <Row
                   k="Delivery slot"
                   v={vip.slot || "Not selected"}
                 />
+
                 <Row
                   k="Delivery zone"
-                  v={vip.zone ? `Zone ${vip.zone}` : "Not selected"}
+                  v={
+                    vip.zone
+                      ? `Zone ${vip.zone}`
+                      : "Not selected"
+                  }
                 />
+
                 <Row
                   k="Plan valid till"
                   v={
                     vip.expiresAt
-                      ? new Date(vip.expiresAt).toLocaleDateString()
+                      ? new Date(
+                        vip.expiresAt
+                      ).toLocaleDateString()
                       : "Not available"
                   }
                 />
@@ -318,8 +384,9 @@ export default function VipScreen({ navigation }) {
               />
 
               <Text style={s.helperText}>
-                Demo only: this action changes your remaining tiffin count.
-                It does not verify an actual delivery.
+                Demo only: this action changes your
+                remaining tiffin count. It does not verify
+                an actual delivery.
               </Text>
 
               {needsRenewal && (
@@ -333,33 +400,39 @@ export default function VipScreen({ navigation }) {
             </FadeIn>
 
             <Pressable
-              onPress={() => {
-                setCardUnlocked(false);
-                setAsk(false);
-                setPw("");
-              }}
+              onPress={lockCard}
               accessibilityRole="button"
               style={s.lockButton}
             >
-              <Text style={s.lockButtonText}>🔒  Lock membership card</Text>
+              <Text style={s.lockButtonText}>
+                🔒  Lock membership card
+              </Text>
             </Pressable>
           </>
         )}
 
-        {/* Helpful information */}
+        {/* How it works */}
         <FadeIn delay={150} style={s.infoPanel}>
-          <Text style={s.infoTitle}>How your VIP plan works</Text>
+          <Text style={s.infoTitle}>
+            How your VIP plan works
+          </Text>
+
+          <Text style={s.infoSubtitle}>
+            Three simple steps to start enjoying your plan.
+          </Text>
 
           <InfoStep
             number="01"
             title="Verify your details"
             detail="Complete the membership verification flow."
           />
+
           <InfoStep
             number="02"
             title="Choose your delivery slot"
             detail="Select an available daily meal delivery time."
           />
+
           <InfoStep
             number="03"
             title="Enjoy your tiffins"
@@ -369,7 +442,8 @@ export default function VipScreen({ navigation }) {
         </FadeIn>
 
         <Text style={s.footer}>
-          Need help with your membership? Contact Dabba Daily support.
+          Need help with your membership? Contact Dabba
+          Daily support.
         </Text>
       </ScrollView>
     </View>
@@ -382,6 +456,7 @@ function Feature({ text }) {
       <View style={s.checkCircle}>
         <Text style={s.checkMark}>✓</Text>
       </View>
+
       <Text style={s.featureText}>{text}</Text>
     </View>
   );
@@ -394,7 +469,12 @@ function InfoStep({ number, title, detail, last }) {
         <Text style={s.stepNumberText}>{number}</Text>
       </View>
 
-      <View style={[s.stepContent, !last && s.stepBorder]}>
+      <View
+        style={[
+          s.stepContent,
+          !last && s.stepBorder,
+        ]}
+      >
         <Text style={s.stepTitle}>{title}</Text>
         <Text style={s.stepDetail}>{detail}</Text>
       </View>

@@ -7,11 +7,13 @@ import {
     ScrollView,
     Pressable,
     StatusBar,
+    Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { C } from "../../theme/colors";
 import { menuStyles as s } from "./MenuScreen.styles";
+import { MENU } from "../../constants/data";
 
 const CATEGORIES = ["All", "Thali", "Meals", "Snacks", "Drinks"];
 
@@ -26,6 +28,7 @@ const FOODS = [
         emoji: "🍱",
         tag: "Bestseller",
         color: "#FCE8C9",
+        image: require("../../images/roti-sabzi.jpg")
     },
     {
         id: "2",
@@ -37,6 +40,7 @@ const FOODS = [
         emoji: "🍛",
         tag: "Popular",
         color: "#F5E3CF",
+        image: require("../../images/indian-thali.jpg")
     },
     {
         id: "3",
@@ -48,6 +52,7 @@ const FOODS = [
         emoji: "🥘",
         tag: "",
         color: "#F8E9B9",
+        image: require("../../images/dal-rice.jpg")
     },
     {
         id: "4",
@@ -59,6 +64,7 @@ const FOODS = [
         emoji: "🍲",
         tag: "Popular",
         color: "#F4DDC9",
+        image: require("../../images/paneer-curry.jpg")
     },
     {
         id: "5",
@@ -70,6 +76,7 @@ const FOODS = [
         emoji: "🥟",
         tag: "",
         color: "#F8E6C9",
+        image: require("../../images/biryani.jpg")
     },
     {
         id: "6",
@@ -81,6 +88,7 @@ const FOODS = [
         emoji: "🍋",
         tag: "",
         color: "#E5F0D5",
+        image: require("../../images/roti-sabzi.jpg")
     },
 ];
 
@@ -127,7 +135,7 @@ export default function MenuScreen({ navigation }) {
 
             <View style={s.header}>
                 <View>
-                    <Text style={s.eyebrow}>DABBA DAILY</Text>
+                    <Text style={s.eyebrow}>Lunch Pass</Text>
                     <Text style={s.title}>Our Menu <Text>🍽️</Text></Text>
                     <Text style={s.subtitle}>Fresh meals, made with love.</Text>
                 </View>
@@ -210,7 +218,12 @@ export default function MenuScreen({ navigation }) {
                     {filteredFoods.map((food) => (
                         <View key={food.id} style={s.foodCard}>
                             <View style={[s.foodImage, { backgroundColor: food.color }]}>
-                                <Text style={s.foodEmoji}>{food.emoji}</Text>
+                                <Image
+                                    source={food.image}
+                                    style={s.foodPhoto}
+                                    resizeMode="cover"
+                                />
+
                                 {food.tag !== "" && (
                                     <View style={s.foodTag}>
                                         <Text style={s.foodTagText}>{food.tag}</Text>
