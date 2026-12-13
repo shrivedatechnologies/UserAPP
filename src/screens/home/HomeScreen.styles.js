@@ -67,11 +67,11 @@ export const homeStyles = StyleSheet.create({
     location: {
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
+        gap: 7,
         backgroundColor: "#FFFFFF",
-        paddingHorizontal: 13,
-        paddingVertical: 12,
-        borderRadius: 15,
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 20,
     },
 
     locationText: {
@@ -83,7 +83,7 @@ export const homeStyles = StyleSheet.create({
         color: "#89958B",
         fontWeight: "800",
         letterSpacing: 0.8,
-        marginBottom: 3,
+        marginBottom: 1,
     },
 
     locationAddress: {
@@ -288,21 +288,21 @@ export const homeStyles = StyleSheet.create({
     },
 
     dishDetails: {
-        padding: 11,
+        padding:11,
     },
 
     dishName: {
         color: "#193C2C",
-        fontSize: 13,
+        fontSize: 15,
         fontWeight: "900",
     },
 
     dishDescription: {
         color: "#89958B",
-        fontSize: 10,
+        fontSize: 12,
         lineHeight: 15,
         marginTop: 5,
-        minHeight: 30,
+        minHeight: 10,
     },
 
     dishFooter: {
@@ -313,7 +313,7 @@ export const homeStyles = StyleSheet.create({
     },
 
     dishPrice: {
-        color: "#247346",
+        color: "#157e42",
         fontSize: 17,
         fontWeight: "900",
     },

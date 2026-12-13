@@ -130,11 +130,11 @@ export default function HomeScreen({ navigation }) {
 
           </View>
 
-          {!!item.tag && (
+          {/* {!!item.tag && (
             <View style={s.dishTag}>
               <Text style={s.dishTagText}>{item.tag}</Text>
             </View>
-          )}
+          )} */}
         </View>
       </Pressable>
     );

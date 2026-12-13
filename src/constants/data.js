@@ -11,7 +11,7 @@ export const MENU = [
     id: "1",
     name: "Home Thali",
     desc: "3 roti, dal, sabzi, rice, salad",
-    price: 90,
+    price: 110,
     tag: "Veg",
     image: image3,
   },
