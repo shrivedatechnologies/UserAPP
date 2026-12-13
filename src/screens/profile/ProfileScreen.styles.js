@@ -1,306 +1,594 @@
-
 import { StyleSheet } from "react-native";
 
+const C = {
+    green: "#174A32",
+    greenDark: "#103A27",
+    greenLight: "#E5F2E7",
+    cream: "#FFF9F0",
+    white: "#FFFFFF",
+    ink: "#24352A",
+    muted: "#818981",
+    border: "#E8EAE3",
+    red: "#C74747",
+    pale: "#F7F9F4",
+};
+
 export const s = StyleSheet.create({
+    flex: {
+        flex: 1,
+    },
+
     screen: {
         flex: 1,
-        backgroundColor: "#FFF9F0",
+        backgroundColor: C.cream,
     },
+
+    scrollContent: {
+        flexGrow: 1,
+    },
+
+    // Header
+
     hero: {
-        backgroundColor: "#174A32",
+        backgroundColor: C.green,
         paddingHorizontal: 22,
-        paddingBottom: 30,
+        paddingBottom: 22,
         borderBottomLeftRadius: 30,
         borderBottomRightRadius: 30,
-        overflow: "hidden",
     },
-    headerRow: {
+
+    heroTop: {
         flexDirection: "row",
-        justifyContent: "space-between",
         alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: 25,
     },
-    brand: {
-        color: "#CDE3D0",
+
+    eyebrow: {
         fontSize: 10,
-        fontWeight: "900",
-        letterSpacing: 2,
+        letterSpacing: 2.5,
+        fontWeight: "800",
+        color: "#BBD7C1",
+        marginBottom: 5,
     },
-    headerTitle: {
-        color: "#FFFFFF",
-        fontSize: 28,
-        fontWeight: "900",
-        marginTop: 5,
+
+    heroTitle: {
+        fontSize: 29,
+        fontWeight: "800",
+        color: C.white,
+        letterSpacing: -0.7,
     },
+
     editButton: {
         flexDirection: "row",
         alignItems: "center",
-        gap: 5,
-        backgroundColor: "#FFF9F0",
-        paddingHorizontal: 13,
-        paddingVertical: 9,
-        borderRadius: 12,
+        justifyContent: "center",
+        backgroundColor: C.cream,
+        paddingHorizontal: 15,
+        paddingVertical: 10,
+        borderRadius: 14,
+        gap: 6,
     },
+
     editButtonText: {
-        color: "#174A32",
+        color: C.green,
         fontSize: 13,
-        fontWeight: "800",
+        fontWeight: "700",
     },
+
     identity: {
         flexDirection: "row",
         alignItems: "center",
-        marginTop: 25,
-        gap: 15,
+        gap: 16,
     },
+
     avatar: {
         width: 76,
         height: 76,
         borderRadius: 25,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "#F1D9A5",
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 3,
-        borderColor: "#CDE3D0",
+        borderColor: "#FFFFFF",
     },
+
     avatarText: {
-        color: "#174A32",
-        fontSize: 32,
-        fontWeight: "900",
+        fontSize: 31,
+        fontWeight: "800",
+        color: C.green,
     },
-    onlineDot: {
+
+    avatarBadge: {
         position: "absolute",
-        width: 14,
-        height: 14,
-        borderRadius: 7,
-        backgroundColor: "#5FD18B",
+        right: -5,
+        bottom: -4,
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        backgroundColor: "#4D9A62",
         borderWidth: 2,
-        borderColor: "#174A32",
-        bottom: 1,
-        right: 1,
+        borderColor: C.green,
+        alignItems: "center",
+        justifyContent: "center",
     },
-    identityText: {
+
+    identityInfo: {
         flex: 1,
     },
-    userName: {
-        color: "#FFFFFF",
-        fontSize: 21,
-        fontWeight: "900",
+
+    profileName: {
+        color: C.white,
+        fontSize: 23,
+        fontWeight: "800",
+        marginBottom: 5,
     },
-    userEmail: {
-        color: "#D2E1D4",
-        fontSize: 12,
-        marginTop: 5,
+
+    profileContact: {
+        color: "#D4E5D7",
+        fontSize: 13,
+        marginBottom: 11,
     },
+
     memberPill: {
         flexDirection: "row",
         alignItems: "center",
         alignSelf: "flex-start",
         gap: 5,
-        marginTop: 10,
+        backgroundColor: "#E1F0D8",
         paddingHorizontal: 10,
-        paddingVertical: 5,
+        paddingVertical: 6,
         borderRadius: 20,
-        backgroundColor: "#315D46",
     },
-    memberText: {
-        color: "#FFFFFF",
+
+    memberPillText: {
+        color: C.green,
         fontSize: 10,
-        fontWeight: "700",
+        fontWeight: "800",
     },
-    headerDecoration: {
-        position: "absolute",
-        width: 150,
-        height: 150,
-        borderRadius: 75,
-        borderWidth: 25,
-        borderColor: "#FFFFFF0A",
-        right: -65,
-        top: 85,
+
+    heroFooter: {
+        marginTop: 24,
+        paddingTop: 16,
+        borderTopWidth: 1,
+        borderTopColor: "rgba(255,255,255,0.16)",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 17,
     },
+
+    heroFooterItem: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 7,
+    },
+
+    heroFooterText: {
+        color: "#E2EDE4",
+        fontSize: 12,
+        fontWeight: "600",
+    },
+
+    heroFooterDivider: {
+        height: 17,
+        width: 1,
+        backgroundColor: "rgba(255,255,255,0.24)",
+    },
+
+    // Main body
+
     body: {
         paddingHorizontal: 18,
-        paddingTop: 24,
+        paddingTop: 25,
     },
+
     sectionHeading: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         marginBottom: 13,
-        marginTop: 4,
+        marginTop: 5,
     },
+
     sectionTitle: {
-        fontSize: 19,
-        fontWeight: "900",
-        color: "#24352A",
-    },
-    sectionSubtitle: {
-        color: "#818981",
-        fontSize: 12,
-        marginTop: 4,
-    },
-    card: {
-        backgroundColor: "#FFFFFF",
-        borderRadius: 22,
-        padding: 17,
-        borderWidth: 1,
-        borderColor: "#E8EAE3",
-        marginBottom: 26,
-    },
-    fieldWrap: {
-        marginBottom: 16,
-    },
-    fieldLabel: {
-        color: "#626E64",
-        fontSize: 12,
+        color: C.ink,
+        fontSize: 18,
         fontWeight: "800",
-        marginBottom: 8,
+        letterSpacing: -0.3,
     },
-    input: {
-        minHeight: 48,
-        borderRadius: 13,
-        paddingHorizontal: 13,
-        borderWidth: 1,
-        borderColor: "#DDE3DB",
-        backgroundColor: "#FFFFFF",
-        color: "#24352A",
-        fontSize: 14,
-    },
-    readOnlyInput: {
-        backgroundColor: "#F5F7F3",
-        color: "#536055",
-    },
-    multilineInput: {
-        minHeight: 78,
-        paddingTop: 12,
-    },
-    genderRow: {
-        flexDirection: "row",
-        gap: 9,
-        marginBottom: 20,
-    },
-    genderChip: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 5,
-        paddingHorizontal: 13,
-        paddingVertical: 10,
-        borderRadius: 12,
-        backgroundColor: "#F4F6F1",
-        borderWidth: 1,
-        borderColor: "#E7EAE3",
-    },
-    genderSelected: {
-        backgroundColor: "#E5F2E7",
-        borderColor: "#A7C9AE",
-    },
-    genderDisabled: {
-        opacity: 0.85,
-    },
-    genderText: {
-        color: "#5F6A60",
+
+    sectionSubtitle: {
+        color: C.muted,
         fontSize: 12,
-        fontWeight: "700",
+        marginTop: 5,
+        lineHeight: 17,
     },
-    genderSelectedText: {
-        color: "#174A32",
+
+    textAction: {
+        paddingVertical: 7,
+        paddingHorizontal: 3,
     },
-    addressHeading: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
+
+    textActionLabel: {
+        fontSize: 12,
+        color: C.green,
+        fontWeight: "800",
     },
-    saveButton: {
-        marginTop: 20,
-        minHeight: 54,
-        borderRadius: 15,
-        backgroundColor: "#174A32",
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 9,
-    },
-    saveButtonText: {
-        color: "#FFFFFF",
-        fontSize: 15,
-        fontWeight: "900",
-    },
-    menuCard: {
-        backgroundColor: "#FFFFFF",
-        borderRadius: 20,
+
+    // Cards
+
+    card: {
+        backgroundColor: C.white,
+        borderRadius: 21,
         paddingHorizontal: 15,
+        paddingVertical: 3,
         borderWidth: 1,
-        borderColor: "#E8EAE3",
-        marginBottom: 16,
+        borderColor: C.border,
+        marginBottom: 25,
+        shadowColor: "#183B27",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.035,
+        shadowRadius: 10,
+        elevation: 2,
     },
-    menuItem: {
+
+    detailRow: {
+        minHeight: 76,
         flexDirection: "row",
         alignItems: "center",
-        paddingVertical: 15,
-        gap: 12,
+        paddingVertical: 12,
         borderBottomWidth: 1,
         borderBottomColor: "#F0F1EC",
+        gap: 12,
     },
-    lastMenuItem: {
+
+    lastRow: {
         borderBottomWidth: 0,
     },
-    menuIcon: {
-        width: 45,
-        height: 45,
-        borderRadius: 14,
+
+    rowIcon: {
+        width: 43,
+        height: 43,
+        borderRadius: 15,
+        backgroundColor: C.greenLight,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#E5F2E7",
     },
-    menuItemText: {
+
+    rowContent: {
         flex: 1,
+        justifyContent: "center",
     },
-    menuTitle: {
-        color: "#24352A",
-        fontSize: 14,
-        fontWeight: "800",
-    },
-    menuSubtitle: {
-        color: "#818981",
+
+    rowLabel: {
+        color: C.muted,
         fontSize: 11,
-        marginTop: 4,
+        fontWeight: "600",
+        marginBottom: 5,
     },
-    supportCard: {
+
+    rowValue: {
+        color: C.ink,
+        fontSize: 14,
+        fontWeight: "700",
+    },
+
+    placeholderValue: {
+        color: "#A1A8A0",
+        fontWeight: "500",
+    },
+
+    accountRow: {
+        minHeight: 79,
         flexDirection: "row",
         alignItems: "center",
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: "#F0F1EC",
         gap: 12,
-        backgroundColor: "#F0F5E9",
-        borderRadius: 19,
-        padding: 15,
-        marginBottom: 17,
     },
-    supportIcon: {
+
+    accountTitle: {
+        color: C.ink,
+        fontSize: 14,
+        fontWeight: "800",
+        marginBottom: 5,
+    },
+
+    rowSubtitle: {
+        color: C.muted,
+        fontSize: 11,
+        lineHeight: 16,
+    },
+
+    // Edit form
+
+    editIntro: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 11,
+        paddingVertical: 17,
+        marginBottom: 5,
+        borderBottomWidth: 1,
+        borderBottomColor: C.border,
+    },
+
+    editIntroIcon: {
         width: 45,
         height: 45,
-        borderRadius: 14,
-        backgroundColor: "#FFFFFF",
+        borderRadius: 15,
+        backgroundColor: C.greenLight,
         alignItems: "center",
         justifyContent: "center",
     },
-    logoutButton: {
-        minHeight: 52,
+
+    editIntroText: {
+        flex: 1,
+    },
+
+    editIntroTitle: {
+        color: C.ink,
+        fontSize: 15,
+        fontWeight: "800",
+    },
+
+    editIntroSubtitle: {
+        color: C.muted,
+        fontSize: 11,
+        marginTop: 4,
+        lineHeight: 16,
+    },
+
+    fieldWrap: {
+        marginTop: 16,
+    },
+
+    fieldLabel: {
+        color: C.ink,
+        fontSize: 12,
+        fontWeight: "700",
+        marginBottom: 8,
+    },
+
+    input: {
+        minHeight: 49,
+        borderWidth: 1,
+        borderColor: C.border,
+        borderRadius: 13,
+        paddingHorizontal: 13,
+        paddingVertical: 12,
+        color: C.ink,
+        backgroundColor: "#FCFCFA",
+        fontSize: 14,
+    },
+
+    addressInput: {
+        minHeight: 85,
+        paddingTop: 13,
+    },
+
+    genderRow: {
+        flexDirection: "row",
+        gap: 8,
+        marginTop: 3,
+        marginBottom: 4,
+    },
+
+    genderChip: {
+        flex: 1,
+        minHeight: 43,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: C.border,
+        backgroundColor: C.white,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 5,
+        paddingHorizontal: 5,
+    },
+
+    genderChipActive: {
+        borderColor: C.green,
+        backgroundColor: C.greenLight,
+    },
+
+    genderText: {
+        color: C.muted,
+        fontSize: 12,
+        fontWeight: "600",
+    },
+
+    genderTextActive: {
+        color: C.green,
+        fontWeight: "800",
+    },
+
+    formActions: {
+        flexDirection: "row",
+        gap: 10,
+        marginTop: 23,
+        marginBottom: 15,
+    },
+
+    cancelButton: {
+        flex: 0.8,
+        minHeight: 49,
+        borderRadius: 14,
+        backgroundColor: "#F1F3EE",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+
+    cancelButtonText: {
+        color: C.ink,
+        fontSize: 13,
+        fontWeight: "800",
+    },
+
+    saveButton: {
+        flex: 1.4,
+        minHeight: 49,
+        borderRadius: 14,
+        backgroundColor: C.green,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: 8,
-        backgroundColor: "#FFFFFF",
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: "#F0D9D9",
+        paddingHorizontal: 10,
     },
-    logoutText: {
-        color: "#C74747",
+
+    saveButtonText: {
+        color: C.white,
+        fontSize: 13,
+        fontWeight: "800",
+    },
+
+    disabledButton: {
+        opacity: 0.6,
+    },
+
+    // Delivery card
+
+    addressCard: {
+        backgroundColor: "#EDF5E9",
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: "#DCE9D6",
+        padding: 16,
+        marginBottom: 25,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+    },
+
+    addressIcon: {
+        width: 46,
+        height: 46,
+        borderRadius: 15,
+        backgroundColor: C.white,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+
+    addressContent: {
+        flex: 1,
+    },
+
+    addressTitle: {
+        color: C.green,
+        fontSize: 14,
+        fontWeight: "800",
+        marginBottom: 5,
+    },
+
+    addressText: {
+        color: "#667365",
+        fontSize: 12,
+        lineHeight: 18,
+    },
+
+    addressLink: {
+        color: C.green,
+        fontSize: 11,
+        fontWeight: "800",
+        marginTop: 8,
+    },
+
+    // Support
+
+    supportCard: {
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: "#F4EBD7",
+        borderWidth: 1,
+        borderColor: "#EDE0C5",
+        borderRadius: 19,
+        padding: 16,
+        gap: 12,
+        marginTop: 1,
+    },
+
+    supportIcon: {
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        backgroundColor: C.white,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+
+    supportContent: {
+        flex: 1,
+    },
+
+    supportTitle: {
+        color: C.ink,
         fontSize: 14,
         fontWeight: "800",
     },
-    version: {
-        textAlign: "center",
-        color: "#9A9F98",
+
+    supportSubtitle: {
+        color: "#797766",
         fontSize: 11,
-        marginTop: 22,
+        marginTop: 5,
+        lineHeight: 16,
+    },
+
+    // Logout and footer
+
+    logoutButton: {
+        minHeight: 55,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: "#F0DCDC",
+        backgroundColor: C.white,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 9,
+        marginTop: 19,
+    },
+
+    logoutText: {
+        color: C.red,
+        fontSize: 14,
+        fontWeight: "800",
+    },
+
+    footer: {
+        alignItems: "center",
+        paddingTop: 29,
+        paddingBottom: 8,
+    },
+
+    footerLogo: {
+        width: 32,
+        height: 32,
+        borderRadius: 11,
+        backgroundColor: C.greenLight,
+        alignItems: "center",
+        justifyContent: "center",
         marginBottom: 8,
+    },
+
+    footerBrand: {
+        color: C.green,
+        fontSize: 14,
+        fontWeight: "900",
+        letterSpacing: 0.4,
+    },
+
+    footerTagline: {
+        color: C.muted,
+        fontSize: 11,
+        marginTop: 5,
+    },
+
+    version: {
+        color: "#A0A69E",
+        fontSize: 10,
+        marginTop: 11,
     },
 });

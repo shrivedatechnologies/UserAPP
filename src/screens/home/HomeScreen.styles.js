@@ -262,14 +262,17 @@ export const homeStyles = StyleSheet.create({
     },
 
     dishImage: {
-        height: 112,
-        backgroundColor: "#F5ECDD",
-        alignItems: "center",
-        justifyContent: "center",
+        width: "100%",
+        height: 125,
+        overflow: "hidden",
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
+        position: "relative",
     },
 
-    dishEmoji: {
-        fontSize: 55,
+    dishPhoto: {
+        width: "100%",
+        height: "100%",
     },
 
     selectedBadge: {

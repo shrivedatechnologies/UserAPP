@@ -8,9 +8,9 @@ import {
   TextInput,
   Alert,
   StatusBar,
-  StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Modal,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,470 +26,667 @@ const COLORS = {
   white: "#FFFFFF",
   ink: "#24352A",
   muted: "#818981",
-  border: "#E8EAE3",
-  gold: "#E6B75A",
   red: "#C74747",
 };
 
+const DETAIL_ITEMS = [
+  { key: "name", title: "Full name", icon: "person-outline" },
+  { key: "phone", title: "Mobile number", icon: "call-outline" },
+  { key: "email", title: "Email address", icon: "mail-outline" },
+  { key: "gender", title: "Gender", icon: "people-outline" },
+  { key: "text", title: "Delivery address", icon: "location-outline" },
+  { key: "zone", title: "Delivery zone", icon: "navigate-outline" },
+];
+
 const MENU_ITEMS = [
   {
-    icon: "receipt-outline",
     title: "My orders",
-    subtitle: "View your order history",
+    subtitle: "Track and manage your orders",
+    icon: "receipt-outline",
     screen: "Orders",
   },
   {
-    icon: "card-outline",
     title: "Dabba Daily VIP",
     subtitle: "Explore membership benefits",
+    icon: "diamond-outline",
     screen: "VIP",
   },
   {
-    icon: "location-outline",
     title: "Manage addresses",
-    subtitle: "Your saved delivery location",
+    subtitle: "Your saved delivery locations",
+    icon: "location-outline",
     screen: "Address",
   },
 ];
 
-export default function ProfileScreen({ navigation }) {
-  const { user, users, save } = useApp();
-  const insets = useSafeAreaInsets();
+const getProfile = (user) => ({
+  name: user?.name || "",
+  phone: user?.phone || "",
+  email: user?.email || "",
+  gender: user?.gender || "",
+  text: user?.address?.text || user?.text || "",
+  zone: user?.address?.zone || user?.zone || "",
+});
 
-  const [editing, setEditing] = useState(false);
+export default function ProfileScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const { user, users = [], save } = useApp();
+
+  const [p, setP] = useState(() => getProfile(user));
+  const [editingField, setEditingField] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const [p, setP] = useState({
-    name: user?.name || "",
-    phone: user?.phone || "",
-    email: user?.email || "",
-    gender: user?.gender || "",
-    text: user?.address?.text || "",
-    zone: user?.address?.zone || "A",
-  });
-
-  // Update form if the logged-in user changes.
   useEffect(() => {
-    setP({
-      name: user?.name || "",
-      phone: user?.phone || "",
-      email: user?.email || "",
-      gender: user?.gender || "",
-      text: user?.address?.text || "",
-      zone: user?.address?.zone || "A",
-    });
+    setP(getProfile(user));
   }, [user]);
 
-  const update = (key, value) => {
-    setP((previous) => ({ ...previous, [key]: value }));
+  const updateValue = (key, value) => {
+    setP((prev) => ({ ...prev, [key]: value }));
   };
 
-  const initials = (p.name || p.email || "U")
-    .trim()
-    .charAt(0)
-    .toUpperCase();
+  const openField = (key) => {
+    setP(getProfile(user));
+    setEditingField(key);
+  };
 
-  const saveProfile = () => {
-    if (!p.name.trim()) {
-      Alert.alert("Name required", "Please enter your name.");
+  const cancelField = () => {
+    setP(getProfile(user));
+    setEditingField(null);
+  };
+
+  const saveField = async () => {
+    const key = editingField;
+
+    if (!key || saving) return;
+
+    const value = String(p[key] ?? "").trim();
+
+    if (key === "name" && !value) {
+      Alert.alert("Required", "Please enter your name.");
       return;
     }
 
-    if (p.phone && !/^\d{10}$/.test(p.phone)) {
+    if (key === "phone" && value && !/^\d{10}$/.test(value)) {
       Alert.alert(
-        "Invalid mobile number",
+        "Invalid number",
         "Enter a valid 10-digit mobile number."
       );
       return;
     }
 
     if (
-      p.email &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())
+      key === "email" &&
+      value &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
     ) {
-      Alert.alert("Invalid email", "Please enter a valid email address.");
+      Alert.alert("Invalid email", "Enter a valid email address.");
       return;
     }
-
-    const updatedUser = {
-      ...user,
-      name: p.name.trim(),
-      phone: p.phone.trim(),
-      email: p.email.trim().toLowerCase(),
-      gender: p.gender,
-      address: {
-        ...(user?.address || {}),
-        text: p.text.trim(),
-        zone: p.zone,
-      },
-    };
-
-    const updatedUsers = (users || []).map((item) =>
-      item.email === user?.email ? updatedUser : item
-    );
 
     setSaving(true);
 
     try {
-      save({ user: updatedUser, users: updatedUsers });
-      setEditing(false);
-      Alert.alert("Profile updated", "Your details have been saved.");
+      const updatedUser = { ...user };
+
+      if (key === "text" || key === "zone") {
+        const updatedAddress = {
+          ...(user?.address || {}),
+          text: user?.address?.text || user?.text || "",
+          zone: user?.address?.zone || user?.zone || "",
+          [key]: value,
+        };
+
+        updatedUser.address = updatedAddress;
+        updatedUser.text = updatedAddress.text;
+        updatedUser.zone = updatedAddress.zone;
+      } else {
+        updatedUser[key] = value;
+      }
+
+      const updatedUsers = users.map((item) => {
+        const isCurrentUser =
+          (user?.email && item.email === user.email) ||
+          (user?.phone && item.phone === user.phone);
+
+        return isCurrentUser
+          ? { ...item, ...updatedUser }
+          : item;
+      });
+
+      await save({
+        user: updatedUser,
+        users: updatedUsers,
+      });
+
+      setEditingField(null);
+
+      const title =
+        DETAIL_ITEMS.find((item) => item.key === key)?.title ||
+        "Details";
+
+      Alert.alert("Success", `${title} updated.`);
     } catch (error) {
-      Alert.alert("Unable to save", "Please try again.");
+      Alert.alert(
+        "Error",
+        "Could not save your changes. Please try again."
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  const cancelEditing = () => {
-    setP({
-      name: user?.name || "",
-      phone: user?.phone || "",
-      email: user?.email || "",
-      gender: user?.gender || "",
-      text: user?.address?.text || "",
-      zone: user?.address?.zone || "A",
-    });
-    setEditing(false);
-  };
-
   const logout = () => {
-    Alert.alert(
-      "Log out",
-      "Are you sure you want to log out of Dabba Daily?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Log out",
-          style: "destructive",
-          onPress: () => save({ user: null }),
-        },
-      ]
-    );
+    Alert.alert("Log out", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: () => save({ user: null }),
+      },
+    ]);
   };
 
   const openScreen = (screen) => {
-    const route = navigation.getState()?.routeNames?.includes(screen);
+    const routeNames = navigation.getState()?.routeNames || [];
 
-    if (route) {
+    if (routeNames.includes(screen)) {
       navigation.navigate(screen);
     } else {
       Alert.alert(
         "Coming soon",
-        "This section is not available yet."
+        "This section will be available soon."
       );
     }
   };
 
-  const Field = ({
-    label,
-    value,
-    onChangeText,
-    placeholder,
-    keyboardType,
-    autoCapitalize,
-    maxLength,
-    multiline,
-  }) => (
-    <View style={s.fieldWrap}>
-      <Text style={s.fieldLabel}>{label}</Text>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        editable={editing}
-        placeholder={placeholder || label}
-        placeholderTextColor={COLORS.muted}
-        keyboardType={keyboardType || "default"}
-        autoCapitalize={autoCapitalize || "words"}
-        maxLength={maxLength}
-        multiline={multiline}
-        textAlignVertical={multiline ? "top" : "center"}
-        style={[
-          s.input,
-          !editing && s.readOnlyInput,
-          multiline && s.multilineInput,
-        ]}
-      />
-    </View>
-  );
+  const displayName = p.name.trim() || "Guest User";
+  const initial = displayName.charAt(0).toUpperCase();
+
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).getFullYear()
+    : null;
+
+  const displayValue = (key) => {
+    if (key === "zone") {
+      return p.zone ? `Zone ${p.zone}` : "Select delivery zone";
+    }
+
+    return (
+      p[key] ||
+      (key === "text"
+        ? "Add delivery address"
+        : key === "gender"
+          ? "Select gender"
+          : "Add your details")
+    );
+  };
+
+  const renderFieldEditor = () => {
+    if (!editingField) return null;
+
+    const key = editingField;
+    const item = DETAIL_ITEMS.find((field) => field.key === key);
+
+    return (
+      <View>
+        {key === "gender" ? (
+          <View style={s.genderRow}>
+            {["Male", "Female", "Other"].map((gender) => (
+              <Pressable
+                key={gender}
+                onPress={() => updateValue("gender", gender)}
+                style={[
+                  s.genderChip,
+                  p.gender === gender && s.genderChipActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    s.genderText,
+                    p.gender === gender && s.genderTextActive,
+                  ]}
+                >
+                  {gender}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : key === "zone" ? (
+          <ZonePicker
+            value={p.zone}
+            onChange={(value) => updateValue("zone", value)}
+          />
+        ) : (
+          <TextInput
+            autoFocus
+            value={p[key]}
+            onChangeText={(value) => updateValue(key, value)}
+            placeholder={
+              key === "name"
+                ? "Enter your full name"
+                : key === "phone"
+                  ? "Enter 10-digit mobile number"
+                  : key === "email"
+                    ? "Enter your email"
+                    : "Enter house number, street, landmark..."
+            }
+            placeholderTextColor="#A1A8A0"
+            keyboardType={
+              key === "phone"
+                ? "phone-pad"
+                : key === "email"
+                  ? "email-address"
+                  : "default"
+            }
+            autoCapitalize={key === "email" ? "none" : "sentences"}
+            maxLength={key === "phone" ? 10 : undefined}
+            multiline={key === "text"}
+            textAlignVertical={key === "text" ? "top" : "center"}
+            style={[
+              s.input,
+              key === "text" && s.addressInput,
+            ]}
+          />
+        )}
+
+        <View style={s.formActions}>
+          <Pressable
+            onPress={cancelField}
+            disabled={saving}
+            style={s.cancelButton}
+          >
+            <Text style={s.cancelButtonText}>Cancel</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={saveField}
+            disabled={saving}
+            style={[
+              s.saveButton,
+              saving && s.disabledButton,
+            ]}
+          >
+            <Text style={s.saveButtonText}>
+              {saving ? "Saving..." : "Save changes"}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={s.screen}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <View style={s.screen}>
       <StatusBar
         barStyle="light-content"
         backgroundColor={COLORS.green}
       />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingBottom: Math.max(insets.bottom, 20) + 24,
-        }}
+      <KeyboardAvoidingView
+        style={s.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* Profile header */}
-        <View style={[s.hero, { paddingTop: insets.top + 16 }]}>
-          <View style={s.headerRow}>
-            <View>
-              <Text style={s.brand}>DABBA DAILY</Text>
-              <Text style={s.headerTitle}>My Profile</Text>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            s.scrollContent,
+            {
+              paddingBottom: Math.max(insets.bottom, 20) + 24,
+            },
+          ]}
+        >
+          {/* Profile header */}
+          <View
+            style={[
+              s.hero,
+              { paddingTop: Math.max(insets.top, 18) + 12 },
+            ]}
+          >
+            <View style={s.heroTop}>
+              <View>
+                <Text style={s.eyebrow}>DABBA DAILY</Text>
+                <Text style={s.heroTitle}>My profile</Text>
+              </View>
             </View>
 
-            <Pressable
-              onPress={() =>
-                editing ? cancelEditing() : setEditing(true)
-              }
-              style={s.editButton}
-            >
-              <Ionicons
-                name={editing ? "close-outline" : "create-outline"}
-                size={19}
-                color={COLORS.green}
-              />
-              <Text style={s.editButtonText}>
-                {editing ? "Cancel" : "Edit"}
-              </Text>
-            </Pressable>
-          </View>
+            <View style={s.identity}>
+              <View style={s.avatar}>
+                <Text style={s.avatarText}>{initial}</Text>
 
-          <View style={s.identity}>
-            <View style={s.avatar}>
-              <Text style={s.avatarText}>{initials}</Text>
-              <View style={s.onlineDot} />
+                <View style={s.avatarBadge}>
+                  <Ionicons
+                    name="checkmark"
+                    size={12}
+                    color={COLORS.white}
+                  />
+                </View>
+              </View>
+
+              <View style={s.identityInfo}>
+                <Text style={s.profileName} numberOfLines={1}>
+                  {displayName}
+                </Text>
+
+                <Text style={s.profileContact} numberOfLines={1}>
+                  {p.phone || p.email || "Add your contact details"}
+                </Text>
+
+                <View style={s.memberPill}>
+                  <Ionicons
+                    name="leaf"
+                    size={12}
+                    color={COLORS.green}
+                  />
+                  <Text style={s.memberPillText}>
+                    {memberSince
+                      ? `Member since ${memberSince}`
+                      : "Dabba Daily member"}
+                  </Text>
+                </View>
+              </View>
             </View>
 
-            <View style={s.identityText}>
-              <Text style={s.userName} numberOfLines={1}>
-                {p.name || "Welcome!"}
-              </Text>
-              <Text style={s.userEmail} numberOfLines={1}>
-                {p.email || "Add your email address"}
-              </Text>
-
-              <View style={s.memberPill}>
+            <View style={s.heroFooter}>
+              <View style={s.heroFooterItem}>
                 <Ionicons
-                  name="shield-checkmark"
-                  size={13}
-                  color={COLORS.gold}
+                  name="shield-checkmark-outline"
+                  size={17}
+                  color="#D9ECDD"
                 />
-                <Text style={s.memberText}>Dabba Daily member</Text>
+                <Text style={s.heroFooterText}>Your account</Text>
+              </View>
+
+              <View style={s.heroFooterDivider} />
+
+              <View style={s.heroFooterItem}>
+                <Ionicons
+                  name="heart-outline"
+                  size={17}
+                  color="#D9ECDD"
+                />
+                <Text style={s.heroFooterText}>Made with care</Text>
               </View>
             </View>
           </View>
 
-          <View style={s.headerDecoration} />
-        </View>
-
-        <View style={s.body}>
-          {/* Personal information */}
-          <View style={s.sectionHeading}>
-            <View>
-              <Text style={s.sectionTitle}>Personal details</Text>
-              <Text style={s.sectionSubtitle}>
-                Keep your information up to date
-              </Text>
+          {/* Personal details */}
+          <View style={s.body}>
+            <View style={s.sectionHeading}>
+              <View>
+                <Text style={s.sectionTitle}>Personal details</Text>
+                <Text style={s.sectionSubtitle}>
+                  Tap a field to edit only that field
+                </Text>
+              </View>
             </View>
-            <Ionicons
-              name="person-circle-outline"
-              size={25}
-              color={COLORS.green}
-            />
-          </View>
 
-          <View style={s.card}>
-            <Field
-              label="Full name"
-              value={p.name}
-              onChangeText={(v) => update("name", v)}
-              placeholder="Enter your name"
-            />
+            <View style={s.card}>
+              {DETAIL_ITEMS.map((item, index) => (
+                <Pressable
+                  key={item.key}
+                  onPress={() => openField(item.key)}
+                  style={[
+                    s.detailRow,
+                    index === DETAIL_ITEMS.length - 1 && s.lastRow,
+                  ]}
+                >
+                  <View style={s.rowIcon}>
+                    <Ionicons
+                      name={item.icon}
+                      size={20}
+                      color={COLORS.green}
+                    />
+                  </View>
 
-            <Field
-              label="Mobile number"
-              value={p.phone}
-              onChangeText={(v) => update("phone", v)}
-              placeholder="10-digit mobile number"
-              keyboardType="phone-pad"
-              autoCapitalize="none"
-              maxLength={10}
-            />
-
-            <Field
-              label="Email address"
-              value={p.email}
-              onChangeText={(v) => update("email", v)}
-              placeholder="you@example.com"
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-
-            <Text style={s.fieldLabel}>Gender</Text>
-            <View style={s.genderRow}>
-              {["Male", "Female", "Other"].map((gender) => {
-                const selected = p.gender === gender;
-
-                return (
-                  <Pressable
-                    key={gender}
-                    disabled={!editing}
-                    onPress={() => update("gender", gender)}
-                    style={[
-                      s.genderChip,
-                      selected && s.genderSelected,
-                      !editing && !selected && s.genderDisabled,
-                    ]}
-                  >
-                    {selected && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={15}
-                        color={COLORS.green}
-                      />
-                    )}
+                  <View style={s.rowContent}>
+                    <Text style={s.rowLabel}>{item.title}</Text>
                     <Text
                       style={[
-                        s.genderText,
-                        selected && s.genderSelectedText,
+                        s.rowValue,
+                        !p[item.key] && s.placeholderValue,
                       ]}
+                      numberOfLines={1}
                     >
-                      {gender}
+                      {displayValue(item.key)}
                     </Text>
-                  </Pressable>
-                );
-              })}
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color="#A1A8A0"
+                  />
+                </Pressable>
+              ))}
             </View>
 
-            <View style={s.addressHeading}>
-              <Text style={s.fieldLabel}>Delivery address</Text>
+            {/* Account menu */}
+            <View style={s.sectionHeading}>
+              <View>
+                <Text style={s.sectionTitle}>Your account</Text>
+                <Text style={s.sectionSubtitle}>
+                  Everything you need, just a tap away
+                </Text>
+              </View>
+            </View>
+
+            <View style={s.card}>
+              {MENU_ITEMS.map((item, index) => (
+                <Pressable
+                  key={item.screen}
+                  onPress={() => openScreen(item.screen)}
+                  style={[
+                    s.accountRow,
+                    index === MENU_ITEMS.length - 1 && s.lastRow,
+                  ]}
+                >
+                  <View style={s.rowIcon}>
+                    <Ionicons
+                      name={item.icon}
+                      size={21}
+                      color={COLORS.green}
+                    />
+                  </View>
+
+                  <View style={s.rowContent}>
+                    <Text style={s.accountTitle}>{item.title}</Text>
+                    <Text style={s.rowSubtitle}>{item.subtitle}</Text>
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color="#A1A8A0"
+                  />
+                </Pressable>
+              ))}
+            </View>
+
+            {/* Support */}
+            <Pressable
+              onPress={() =>
+                Alert.alert(
+                  "Help & Support",
+                  "Need help with your order? Please contact our support team."
+                )
+              }
+              style={s.supportCard}
+            >
+              <View style={s.supportIcon}>
+                <Ionicons
+                  name="headset-outline"
+                  size={23}
+                  color={COLORS.green}
+                />
+              </View>
+
+              <View style={s.supportContent}>
+                <Text style={s.supportTitle}>Need a little help?</Text>
+                <Text style={s.supportSubtitle}>
+                  We're here for you and your dabba.
+                </Text>
+              </View>
+
               <Ionicons
-                name="location"
-                size={17}
+                name="arrow-forward"
+                size={20}
                 color={COLORS.green}
               />
-            </View>
+            </Pressable>
 
-            <Field
-              label="Street, area or landmark"
-              value={p.text}
-              onChangeText={(v) => update("text", v)}
-              placeholder="Enter your full address"
-              multiline
-            />
-
-            <Text style={s.fieldLabel}>Delivery zone</Text>
-            <View pointerEvents={editing ? "auto" : "none"}>
-              <ZonePicker
-                value={p.zone}
-                onChange={(v) => update("zone", v)}
+            {/* Logout */}
+            <Pressable onPress={logout} style={s.logoutButton}>
+              <Ionicons
+                name="log-out-outline"
+                size={21}
+                color={COLORS.red}
               />
-            </View>
+              <Text style={s.logoutText}>Log out</Text>
+            </Pressable>
 
-            {editing && (
-              <Pressable
-                onPress={saveProfile}
-                disabled={saving}
-                style={[s.saveButton, saving && { opacity: 0.7 }]}
-              >
+            {/* Footer */}
+            <View style={s.footer}>
+              <View style={s.footerLogo}>
                 <Ionicons
-                  name="checkmark-circle-outline"
-                  size={20}
-                  color="#FFFFFF"
+                  name="leaf"
+                  size={16}
+                  color={COLORS.green}
                 />
-                <Text style={s.saveButtonText}>
-                  {saving ? "Saving..." : "Save changes"}
-                </Text>
-              </Pressable>
-            )}
-          </View>
+              </View>
 
-          {/* Useful app sections */}
-          <View style={s.sectionHeading}>
-            <View>
-              <Text style={s.sectionTitle}>Your account</Text>
-              <Text style={s.sectionSubtitle}>
-                Everything you need, in one place
+              <Text style={s.footerBrand}>Dabba Daily</Text>
+              <Text style={s.footerTagline}>
+                Fresh meals. Happy days.
+              </Text>
+              <Text style={s.version}>
+                Made with care · Version 1.0.0
               </Text>
             </View>
           </View>
+        </ScrollView>
 
-          <View style={s.menuCard}>
-            {MENU_ITEMS.map((item, index) => (
-              <Pressable
-                key={item.title}
-                onPress={() => openScreen(item.screen)}
-                style={[
-                  s.menuItem,
-                  index === MENU_ITEMS.length - 1 && s.lastMenuItem,
-                ]}
-              >
-                <View style={s.menuIcon}>
+        {/* Centered field-edit popup */}
+        <Modal
+          visible={Boolean(editingField)}
+          transparent
+          animationType="fade"
+          statusBarTranslucent
+          onRequestClose={cancelField}
+        >
+          <KeyboardAvoidingView
+            style={popupStyles.overlay}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+          >
+            <Pressable
+              style={popupStyles.backdrop}
+              onPress={cancelField}
+            />
+
+            <View style={popupStyles.popup}>
+              <View style={popupStyles.header}>
+                <View style={popupStyles.headingIcon}>
                   <Ionicons
-                    name={item.icon}
+                    name="create-outline"
                     size={22}
                     color={COLORS.green}
                   />
                 </View>
 
-                <View style={s.menuItemText}>
-                  <Text style={s.menuTitle}>{item.title}</Text>
-                  <Text style={s.menuSubtitle}>{item.subtitle}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={popupStyles.title}>
+                    Edit{" "}
+                    {DETAIL_ITEMS.find(
+                      (item) => item.key === editingField
+                    )?.title || "details"}
+                  </Text>
+
+                  <Text style={popupStyles.subtitle}>
+                    Update only this field
+                  </Text>
                 </View>
 
-                <Ionicons
-                  name="chevron-forward"
-                  size={19}
-                  color="#A1A8A0"
-                />
-              </Pressable>
-            ))}
-          </View>
+                <Pressable
+                  onPress={cancelField}
+                  disabled={saving}
+                  style={popupStyles.closeButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close editor"
+                >
+                  <Ionicons
+                    name="close"
+                    size={22}
+                    color={COLORS.ink}
+                  />
+                </Pressable>
+              </View>
 
-          {/* Support */}
-          <Pressable
-            style={s.supportCard}
-            onPress={() =>
-              Alert.alert(
-                "Customer support",
-                "Please add your customer support phone number or email to connect customers with your team."
-              )
-            }
-          >
-            <View style={s.supportIcon}>
-              <Ionicons
-                name="headset-outline"
-                size={24}
-                color={COLORS.green}
-              />
+              {renderFieldEditor()}
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.menuTitle}>Need help?</Text>
-              <Text style={s.menuSubtitle}>
-                Contact Dabba Daily support
-              </Text>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={19}
-              color="#A1A8A0"
-            />
-          </Pressable>
-
-          <Pressable style={s.logoutButton} onPress={logout}>
-            <Ionicons
-              name="log-out-outline"
-              size={20}
-              color={COLORS.red}
-            />
-            <Text style={s.logoutText}>Log out</Text>
-          </Pressable>
-
-          <Text style={s.version}>Dabba Daily · Made with ❤️</Text>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          </KeyboardAvoidingView>
+        </Modal>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
+const popupStyles = {
+  overlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  backdrop: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.55)",
+  },
+  popup: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: COLORS.cream,
+    borderRadius: 24,
+    padding: 18,
+    elevation: 12,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.2,
+    shadowRadius: 15,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 18,
+    gap: 12,
+  },
+  headingIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    backgroundColor: COLORS.greenLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: COLORS.ink,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 12,
+    color: COLORS.muted,
+  },
+  closeButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: COLORS.greenLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+};

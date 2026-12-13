@@ -6,6 +6,7 @@ import {
   TextInput,
   FlatList,
   Pressable,
+  Image,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -73,7 +74,11 @@ export default function HomeScreen({ navigation }) {
         ]}
       >
         <View style={s.dishImage}>
-          <Text style={s.dishEmoji}>{item.emoji}</Text>
+          <Image
+            source={item.image}
+            style={s.dishPhoto}
+            resizeMode="cover"
+          />
 
           {isSelected && (
             <View style={s.selectedBadge}>
@@ -261,8 +266,11 @@ export default function HomeScreen({ navigation }) {
               </View>
 
               <View style={s.heroFood}>
-                <Text style={s.heroFoodEmoji}>🍛</Text>
-                <Text style={s.heroLeaf}>🌿</Text>
+                <Image
+                  source={require("../../images/indian-thali.jpg")}
+                  style={s.dishPhoto}
+                  resizeMode="cover"
+                />
               </View>
             </LinearGradient>
 
