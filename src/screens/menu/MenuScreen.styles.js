@@ -64,13 +64,19 @@ export const menuStyles = StyleSheet.create({
     banner: {
         minHeight: 155,
         borderRadius: 23,
-        backgroundColor: "#174A32",
         padding: 19,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         overflow: "hidden",
     },
+
+    bannerImage:{
+        width:130,
+        height:120,
+        borderRadius:30,
+    },
+
     bannerText: {
         flex: 1,
     },
@@ -82,13 +88,13 @@ export const menuStyles = StyleSheet.create({
         marginBottom: 10,
     },
     bannerTitle: {
-        color: "#FFFFFF",
+        color: "#174A32",
         fontSize: 19,
         fontWeight: "900",
         lineHeight: 25,
     },
     bannerSub: {
-        color: "#E5F2E7",
+        color: "#925517",
         fontSize: 12,
         marginTop: 10,
     },

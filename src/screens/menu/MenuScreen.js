@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { C } from "../../theme/colors";
 import { menuStyles as s } from "./MenuScreen.styles";
+import { LinearGradient } from "expo-linear-gradient";
 import { MENU } from "../../constants/data";
 
 const CATEGORIES = ["All", "Thali", "Meals", "Snacks", "Drinks"];
@@ -172,15 +173,26 @@ export default function MenuScreen({ navigation }) {
                     { paddingBottom: cartCount > 0 ? 110 : 30 },
                 ]}
             >
-                <View style={s.banner}>
-                    <View style={s.bannerText}>
-                        <Text style={s.bannerLabel}>HOMESTYLE GOODNESS</Text>
-                        <Text style={s.bannerTitle}>Ghar jaisa khana,</Text>
-                        <Text style={s.bannerTitle}>har din ❤️</Text>
-                        <Text style={s.bannerSub}>Meals starting at ₹79</Text>
+
+                <LinearGradient
+                    colors={["#FFF0CF", "#FFE2B0"]}
+                    style={s.hero}
+                >
+                    <View style={s.banner}>
+                        <View style={s.bannerText}>
+                            <Text style={s.bannerLabel}>HOMESTYLE GOODNESS</Text>
+                            <Text style={s.bannerTitle}>Ghar jaisa khana,</Text>
+                            <Text style={s.bannerTitle}>har din ❤️</Text>
+                            <Text style={s.bannerSub}>Meals starting at ₹79</Text>
+                        </View>
+                        <Image
+                            source={require("../../images/indian-thali.jpg")}
+                            style={s.bannerImage}
+                            resizeMode="contain"
+                        />
                     </View>
-                    <Text style={s.bannerEmoji}>🍱</Text>
-                </View>
+                </LinearGradient>
+
 
                 <View style={s.sectionHeading}>
                     <Text style={s.sectionTitle}>Explore menu</Text>
